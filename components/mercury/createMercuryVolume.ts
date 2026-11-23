@@ -162,10 +162,12 @@ const BOWL_VALUE = 7;
 
 export type MercuryVolume = ReturnType<typeof createMercuryVolume>;
 
-// Where the pointer parks itself when no cursor is over the flow: four fifths
-// of the way up the ribbon. Short of the tip, so the resting block field sits
-// on the upper curl rather than clinging to its very end.
-export const POINTER_HOME_U = 0.8;
+// The idle sweep's bounds along the ribbon. With no cursor over the flow the
+// spawn focus drifts from four fifths of the way up the ribbon down to just
+// above its foot and back, forever. The top stops short of the tip so the
+// field never clings to the very end of the curl.
+export const POINTER_SWEEP_TOP_U = 0.8;
+export const POINTER_SWEEP_BOTTOM_U = 0.08;
 
 export default function createMercuryVolume() {
     // Mutable resting-shape parameters. Consumers write to these and then

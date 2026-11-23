@@ -1,5 +1,11 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import {
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    type RefObject,
+} from "react";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import {
     BackSide,
@@ -25,7 +31,11 @@ import {
     type IUniform,
 } from "three";
 import createMercuryBlocks from "./createMercuryBlocks";
-import { POINTER_HOME_U, type MercuryVolume } from "./createMercuryVolume";
+import {
+    POINTER_SWEEP_BOTTOM_U,
+    POINTER_SWEEP_TOP_U,
+    type MercuryVolume,
+} from "./createMercuryVolume";
 import {
     MERCURY_BLOCK_SIZE,
     mercuryBlockFadeShader,
@@ -42,6 +52,24 @@ const POINTER_FOLLOW_SPEED = 5;
 // this cadence; the easing below still runs every frame toward the last
 // sample, which smooths the noise out entirely.
 const POINTER_SAMPLE_INTERVAL = 0.3;
+// Seconds for the idle focus to travel down the ribbon and back.
+const POINTER_SWEEP_PERIOD = 22;
+
+// Idle focus position: a cosine between the sweep bounds, so its velocity is
+// zero at both ends and the focus never jerks when it turns around.
+const sweepU = (phase: number) =>
+    POINTER_SWEEP_BOTTOM_U +
+    (POINTER_SWEEP_TOP_U - POINTER_SWEEP_BOTTOM_U) *
+        (0.5 + 0.5 * Math.cos(phase * Math.PI * 2));
+
+// Its inverse, on the descending branch: where in the cycle a given position
+// along the ribbon sits.
+const sweepPhase = (u: number) => {
+    const span =
+        (u - POINTER_SWEEP_BOTTOM_U) /
+        (POINTER_SWEEP_TOP_U - POINTER_SWEEP_BOTTOM_U);
+    return Math.acos(Math.min(1, Math.max(-1, span * 2 - 1))) / (Math.PI * 2);
+};
 
 const seeded = (index: number, salt: number) => {
     const noise = Math.sin((index + 1) * salt) * 43758.5453;
@@ -58,6 +86,9 @@ type Props = {
     blockLife: IUniform<number>;
     pointer: IUniform<Vector3>;
     pointerResetSpeed: number;
+    // Shared with the flow's own clock: while reduced motion is on, the focus
+    // holds still instead of walking the ribbon on its own.
+    reducedMotion: RefObject<boolean>;
     blockBevel: number;
     twist: number;
     wireframe: boolean;
@@ -73,6 +104,7 @@ export default function MercuryBlocks({
     blockLife,
     pointer,
     pointerResetSpeed,
+    reducedMotion,
     blockBevel,
     twist,
     wireframe,
@@ -216,20 +248,21 @@ export default function MercuryBlocks({
     // Pointer focus: the cursor is cast onto the flow's plane and carried
     // into volume space, where it becomes the sole spawn region (pointerGate
     // in the shaders). The pointer is "over the flow" when the hit lands
-    // near the centerline anywhere along the ribbon; otherwise it eases back
-    // to its home near the head, so the resting field hugs the upper end.
+    // near the centerline anywhere along the ribbon; otherwise the focus is
+    // idle and sweeps the length of the ribbon on its own.
     const pointerRay = useMemo(() => new Raycaster(), []);
     const flowPlane = useMemo(() => new Plane(new Vector3(0, 0, 1), 0), []);
     const pointerHit = useRef(new Vector3()).current;
-    const pointerHome = useMemo(
-        () => volume.sampleCenter(POINTER_HOME_U, new Vector3()),
-        [volume],
-    );
     // The throttled raycast result: the focus eases toward this fixed
     // sample, which is refreshed every POINTER_SAMPLE_INTERVAL seconds.
     const pointerSample = useRef(POINTER_SAMPLE_INTERVAL);
-    const pointerTarget = useRef(pointerHome.clone()).current;
+    const pointerTarget = useRef(
+        volume.sampleCenter(POINTER_SWEEP_TOP_U, new Vector3()),
+    ).current;
     const pointerOverFlow = useRef(false);
+    // Position within the idle cycle: 0 at the top of the sweep, 0.5 at the
+    // bottom, 1 back at the top.
+    const idlePhase = useRef(0);
     const flowCenters = useMemo(() => {
         const centers: Vector3[] = [];
         for (let index = 0; index <= 48; index++)
@@ -336,15 +369,41 @@ export default function MercuryBlocks({
             pointerRay.setFromCamera(state.pointer, state.camera);
             if (pointerRay.ray.intersectPlane(flowPlane, pointerHit)) {
                 mesh.current.worldToLocal(pointerHit);
+                const wasOverFlow = pointerOverFlow.current;
                 pointerOverFlow.current =
                     pointerMoved.current &&
                     flowCenters.some(
                         (center) => pointerHit.distanceTo(center) < 2.5,
                     );
-                pointerTarget.copy(
-                    pointerOverFlow.current ? pointerHit : pointerHome,
-                );
+                if (pointerOverFlow.current) {
+                    pointerTarget.copy(pointerHit);
+                } else if (wasOverFlow) {
+                    // Letting go resumes the sweep from wherever the focus
+                    // already sits, instead of sliding the whole length of the
+                    // ribbon to catch up with whatever phase it reached.
+                    let nearest = 0;
+                    let closest = Infinity;
+                    for (let index = 0; index < flowCenters.length; index++) {
+                        const distance = pointer.value.distanceToSquared(
+                            flowCenters[index],
+                        );
+                        if (distance < closest) {
+                            closest = distance;
+                            nearest = index;
+                        }
+                    }
+                    idlePhase.current = sweepPhase(
+                        nearest / (flowCenters.length - 1),
+                    );
+                }
             }
+        }
+        // Idle: the focus walks the ribbon, down and back, forever. Under
+        // reduced motion it holds at whatever point it had reached.
+        if (!pointerOverFlow.current && !reducedMotion.current) {
+            idlePhase.current =
+                (idlePhase.current + delta / POINTER_SWEEP_PERIOD) % 1;
+            volume.sampleCenter(sweepU(idlePhase.current), pointerTarget);
         }
         pointer.value.lerp(
             pointerTarget,

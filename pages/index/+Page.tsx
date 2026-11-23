@@ -22,7 +22,7 @@ function CameraZoom({ zoom }: { zoom: number }) {
 
 export default function Page() {
     const [settings, setSettings] = useState<MercurySettings>({
-        blockDensity: 0.1,
+        blockDensity: 0.12,
         blockLife: 2,
         flowSpeed: 2.5,
         waveAmp: 1.4,

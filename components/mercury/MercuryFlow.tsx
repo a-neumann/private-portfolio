@@ -3,7 +3,7 @@ import { useDeferredValue, useEffect, useMemo, useRef } from "react";
 import { DoubleSide, Vector3 } from "three";
 import createMercuryGeometry from "./createMercuryGeometry";
 import createMercuryVolume, {
-    POINTER_HOME_U,
+    POINTER_SWEEP_TOP_U,
     sectionSettingsKey,
     type MercurySectionSettings,
 } from "./createMercuryVolume";
@@ -67,9 +67,11 @@ export default function MercuryFlow({
     const wave = useRef({ value: waveAmp }).current;
     // The pointer is the single spawn control for the block field and the
     // holes it carves in the ribbon, so both materials share one uniform.
-    // It starts parked near the head of the flow, the resting cluster.
+    // It starts at the top of the idle sweep, where the focus begins its cycle.
     const pointer = useMemo(
-        () => ({ value: volume.sampleCenter(POINTER_HOME_U, new Vector3()) }),
+        () => ({
+            value: volume.sampleCenter(POINTER_SWEEP_TOP_U, new Vector3()),
+        }),
         [volume],
     );
     const reducedMotion = useRef(false);
@@ -161,6 +163,7 @@ export default function MercuryFlow({
                     blockLife={blockLifeUniform}
                     pointer={pointer}
                     pointerResetSpeed={pointerResetSpeed}
+                    reducedMotion={reducedMotion}
                     blockBevel={blockBevel}
                     twist={deferredTwist}
                     wireframe={wireframe}
