@@ -19,6 +19,7 @@ import MercuryShadow from "./MercuryShadow";
 import type { MercuryCodeAnchor } from "./MercuryCodeOverlay";
 import {
     applyMercuryUniforms,
+    MERCURY_TIME_PERIOD,
     patchMercurySurfaceShader,
 } from "./mercuryShaders";
 import useMercuryTouch from "./useMercuryTouch";
@@ -156,7 +157,11 @@ export default function MercuryFlow({
         if (reducedMotion.current) return;
         // Account for normal slow frames; only limit long suspension jumps.
         const frame = Math.min(delta, 0.25);
-        uniforms.uTime.value += frame * flowSpeed;
+        // Folded rather than left to run; see MERCURY_TIME_PERIOD. The ribbon's
+        // normals are differences of sines, and an ever-growing clock is what made
+        // them wander as the page aged.
+        uniforms.uTime.value =
+            (uniforms.uTime.value + frame * flowSpeed) % MERCURY_TIME_PERIOD;
         // The block lifecycle runs on real seconds, independent of flowSpeed.
         uniforms.uBlockTime.value += frame;
     });
