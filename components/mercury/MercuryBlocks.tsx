@@ -1,8 +1,10 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import {
+    BackSide,
     BoxGeometry,
-    Color,
+    BufferAttribute,
     CubeCamera,
     DoubleSide,
     HalfFloatType,
@@ -16,6 +18,7 @@ import {
     type MeshStandardMaterial,
     InstancedBufferAttribute,
     Matrix4,
+    SphereGeometry,
     Vector3,
     WebGLCubeRenderTarget,
     type InstancedMesh,
@@ -47,6 +50,7 @@ const seeded = (index: number, salt: number) => {
 
 type Props = {
     volume: MercuryVolume;
+    sectionsKey: string;
     time: IUniform<number>;
     blockTime: IUniform<number>;
     density: IUniform<number>;
@@ -54,12 +58,14 @@ type Props = {
     blockLife: IUniform<number>;
     pointer: IUniform<Vector3>;
     pointerResetSpeed: number;
+    blockBevel: number;
     twist: number;
     wireframe: boolean;
 };
 
 export default function MercuryBlocks({
     volume,
+    sectionsKey,
     time,
     blockTime,
     density,
@@ -67,26 +73,104 @@ export default function MercuryBlocks({
     blockLife,
     pointer,
     pointerResetSpeed,
+    blockBevel,
     twist,
     wireframe,
 }: Props) {
     const mesh = useRef<InstancedMesh>(null);
     const blocks = useMemo(
         () => createMercuryBlocks(volume),
-        // The volume's twist parameter is written by MercuryFlow before this
-        // renders, so the occupancy must be recomputed when twist changes.
-        [volume, twist],
+        // The volume's twist parameter and section shapes are written by
+        // MercuryFlow before this renders, so the occupancy must be
+        // recomputed when either of them changes.
+        [volume, sectionsKey, twist],
     );
-    const flowPositions = useMemo(
-        () =>
+
+    // The edges are beveled for real: one segment of chamfer around every
+    // edge and corner, whose vertices carry the rounding's own normals. That
+    // single grade of triangles is what makes both the silhouette and the
+    // shading read as rounded — a purely normal-based fake never reaches the
+    // outline, so at block scale it disappears. blockBevel is the edge
+    // thickness as a fraction of the block size, 0 being the hard box.
+    //
+    // The flat face interiors keep the old trick: a flat face mirrors exactly
+    // one environment direction, which renders as one uniform color per face
+    // — a sticker, not a mirror. Tilting those normals a few degrees makes
+    // every face sweep a gradient of the environment across itself
+    // (Gouraud-interpolated normals), so the shards read as polished metal.
+    // The bevel is deliberately left out of that jitter so its fillet stays
+    // one continuous round.
+    const blockGeometry = useMemo(() => {
+        const radius = blockBevel * MERCURY_BLOCK_SIZE;
+        const geometry = radius
+            ? new RoundedBoxGeometry(
+                  MERCURY_BLOCK_SIZE,
+                  MERCURY_BLOCK_SIZE,
+                  MERCURY_BLOCK_SIZE,
+                  1,
+                  radius,
+              )
+            : new BoxGeometry(
+                  MERCURY_BLOCK_SIZE,
+                  MERCURY_BLOCK_SIZE,
+                  MERCURY_BLOCK_SIZE,
+              );
+        const normals = geometry.getAttribute("normal");
+        const normal = new Vector3();
+        const tangent = new Vector3();
+        const bitangent = new Vector3();
+        const flatFace = 0.999; // a normal this axis-aligned sits on a flat face
+        const jitter = 0.12; // radians of facet tilt
+        // Whole triangles rather than single vertices: only the fully flat
+        // ones take the facet tilt, so every bevel triangle keeps its
+        // analytic normal and the fillet shades as one continuous round.
+        for (let corner = 0; corner < normals.count; corner += 3) {
+            let flat = true;
+            for (let offset = 0; offset < 3; offset++) {
+                normal.fromBufferAttribute(normals, corner + offset);
+                flat &&=
+                    Math.max(
+                        Math.abs(normal.x),
+                        Math.abs(normal.y),
+                        Math.abs(normal.z),
+                    ) > flatFace;
+            }
+            if (!flat) continue;
+            for (let offset = 0; offset < 3; offset++) {
+                const index = corner + offset;
+                normal.fromBufferAttribute(normals, index);
+                tangent
+                    .crossVectors(
+                        normal,
+                        Math.abs(normal.y) > 0.9 ? X_AXIS : UP,
+                    )
+                    .normalize();
+                bitangent.crossVectors(normal, tangent);
+                tangent.multiplyScalar(
+                    (seeded(index, 12.9898) - 0.5) * 2 * jitter,
+                );
+                bitangent.multiplyScalar(
+                    (seeded(index, 78.233) - 0.5) * 2 * jitter,
+                );
+                normal.add(tangent).add(bitangent).normalize();
+                normals.setXYZ(index, normal.x, normal.y, normal.z);
+            }
+        }
+        normals.needsUpdate = true;
+        // The per-instance attributes are built for this geometry instead of
+        // being shared into it: a bevel change builds a new geometry and
+        // disposes the old one, and a dispose frees the buffers of every
+        // attribute it knows about, so shared ones would go with it and leave
+        // the new geometry drawing with unbound attributes.
+        geometry.setAttribute(
+            "flowPosition",
             new InstancedBufferAttribute(
                 new Float32Array(blocks.map((block) => block.flowPosition)),
                 1,
             ),
-        [blocks],
-    );
-    const blockDrifts = useMemo(
-        () =>
+        );
+        geometry.setAttribute(
+            "blockDrift",
             new InstancedBufferAttribute(
                 new Float32Array(
                     blocks.flatMap((block) => [
@@ -97,55 +181,17 @@ export default function MercuryBlocks({
                 ),
                 3,
             ),
-        [blocks],
-    );
-
-    // A flat face mirrors exactly one environment direction, which renders
-    // as one uniform color per face — a sticker, not a mirror. Tilting each
-    // corner normal a few degrees makes every face sweep a gradient of the
-    // environment across itself (Gouraud-interpolated normals), so the
-    // shards read as polished metal while still looking axis-aligned.
-    const blockGeometry = useMemo(() => {
-        const geometry = new BoxGeometry(
-            MERCURY_BLOCK_SIZE,
-            MERCURY_BLOCK_SIZE,
-            MERCURY_BLOCK_SIZE,
         );
-        const normals = geometry.getAttribute("normal");
-        const normal = new Vector3();
-        const tangent = new Vector3();
-        const bitangent = new Vector3();
-        for (let index = 0; index < normals.count; index++) {
-            normal.fromBufferAttribute(normals, index);
-            tangent
-                .crossVectors(normal, Math.abs(normal.y) > 0.9 ? X_AXIS : UP)
-                .normalize();
-            bitangent.crossVectors(normal, tangent);
-            const jitter = 0.12; // radians of facet tilt
-            tangent.multiplyScalar((seeded(index, 12.9898) - 0.5) * 2 * jitter);
-            bitangent.multiplyScalar(
-                (seeded(index, 78.233) - 0.5) * 2 * jitter,
-            );
-            normal.add(tangent).add(bitangent).normalize();
-            normals.setXYZ(index, normal.x, normal.y, normal.z);
-        }
-        normals.needsUpdate = true;
         return geometry;
-    }, []);
-
-    // Assigned in a layout effect so the first frame the renderer draws
-    // already carries the instanced attributes.
-    useLayoutEffect(() => {
-        blockGeometry.setAttribute("flowPosition", flowPositions);
-        blockGeometry.setAttribute("blockDrift", blockDrifts);
-    }, [blockGeometry, flowPositions, blockDrifts]);
+    }, [blocks, blockBevel]);
 
     useEffect(() => () => blockGeometry.dispose(), [blockGeometry]);
 
-    // One global cube capture, shared by every block: the shards reflect
-    // the actual scene (the flowing ribbon, the background, the capture-only
-    // light planes on layer 1) instead of every block replaying the same
-    // static studio stripe. Half-float so the layer-1 planes can run hot.
+    // One global cube capture, shared by every block. It is a designed
+    // environment rather than a mirror of the scene: the capture camera sees
+    // only the layer-1 light planes below plus the background colour, and
+    // follows the pointer so the key light always sits in the blocks' mirror
+    // corridor. Half-float so the planes can run above 1.
     const { gl, scene } = useThree();
     const cubeTarget = useMemo(
         () =>
@@ -158,8 +204,13 @@ export default function MercuryBlocks({
     );
     const cubeCamera = useMemo(() => {
         const camera = new CubeCamera(0.5, 60, cubeTarget);
-        // The six internal capture cameras share this layers object.
-        camera.layers.enable(1);
+        // Layer 1 only, deliberately: the capture sees the designed panels and
+        // the background colour, never the ribbon. This camera sits inside the
+        // flow, so letting it see the ribbon made every block mirror a bright
+        // surface tearing past it, re-captured a few times a second against a
+        // frame rate several times higher — thousands of tiny faces flickering
+        // white as the capture swapped underneath them.
+        camera.layers.set(1);
         return camera;
     }, [cubeTarget]);
     // Pointer focus: the cursor is cast onto the flow's plane and carried
@@ -195,44 +246,73 @@ export default function MercuryBlocks({
         window.addEventListener("pointermove", mark);
         return () => window.removeEventListener("pointermove", mark);
     }, []);
-    // Hot bands that ride along with the capture point so they always sit in
-    // the front faces' mirror corridor (local azimuth 0, the axis-aligned
-    // +z normal). Layer 1: only the capture cameras see them. Two bright
-    // bands at azimuth -20 and +10 degrees flank a dark backdrop plane that
-    // fills the gap between them; without it the beige scene background
-    // would fill the gap with more flat brightness. Each shard's ±7-degree
-    // normal jitter then samples a different phase of the bright-dark-bright
-    // pattern instead of every block matching the last.
+    // The reflection environment, riding along with the capture point. Layer 1:
+    // only the capture cameras see it.
+    //
+    // A gradient studio: an inverted sphere painted dark at the floor and soft
+    // at the ceiling, with one oversized key panel in front of it that fades
+    // from a bright core to the dome's own level at its edges. Both halves are
+    // vertex-coloured, so every direction the shards can mirror has its own
+    // value and the metal has a full tonal range to read.
+    //
+    // The gradient is the whole point. A uniform panel is a binary: a face
+    // either mirrors the panel and clips to white, or misses it and hits the
+    // black dome, which is what made the field read as flat two-tone tiles.
+    // With a continuous environment, the bevel's curved normals sweep it, the
+    // ±7-degree facet jitter finally has something to sample, and each face
+    // carries a shade of its own. The key is also pushed off the front faces'
+    // mirror corridor (local azimuth 0, the axis-aligned +z normal) so those
+    // faces land on its shoulder rather than its flat core.
     const captureLights = useMemo(() => {
-        const configs = [
-            {
-                offset: new Vector3(-4.1, 0, 11.28),
-                size: [2.6, 6] as [number, number],
-                color: new Color(1.3, 1.3, 1.25),
-            },
-            {
-                offset: new Vector3(2.08, 0, 11.82),
-                size: [2.6, 6] as [number, number],
-                color: new Color(1.3, 1.3, 1.25),
-            },
-            {
-                offset: new Vector3(0, 0, 20),
-                size: [10, 12] as [number, number],
-                color: new Color(0.02, 0.02, 0.022),
-            },
+        const dome = new Mesh(
+            new SphereGeometry(30, 32, 16),
+            new MeshBasicMaterial({
+                toneMapped: false,
+                side: BackSide,
+                vertexColors: true,
+            }),
+        );
+        const domePositions = dome.geometry.getAttribute("position");
+        const domeColors = new Float32Array(domePositions.count * 3);
+        for (let index = 0; index < domePositions.count; index++) {
+            const height = domePositions.getY(index) / 60 + 0.5;
+            const value = 0.015 + 0.3 * height * height;
+            domeColors[index * 3] = value;
+            domeColors[index * 3 + 1] = value;
+            domeColors[index * 3 + 2] = value * 1.1;
+        }
+        dome.geometry.setAttribute("color", new BufferAttribute(domeColors, 3));
+        dome.layers.set(1);
+
+        const key = new Mesh(
+            new PlaneGeometry(14, 18, 14, 18),
+            new MeshBasicMaterial({
+                toneMapped: false,
+                side: DoubleSide,
+                vertexColors: true,
+            }),
+        );
+        const keyPositions = key.geometry.getAttribute("position");
+        const keyColors = new Float32Array(keyPositions.count * 3);
+        for (let index = 0; index < keyPositions.count; index++) {
+            const across = Math.abs(keyPositions.getX(index)) / 7;
+            const up = Math.abs(keyPositions.getY(index)) / 9;
+            const edge = Math.min(1, Math.hypot(across, up));
+            const core = 1 - edge * edge * (3 - 2 * edge);
+            const value = 0.06 + 1.1 * core;
+            keyColors[index * 3] = value;
+            keyColors[index * 3 + 1] = value;
+            keyColors[index * 3 + 2] = value * 1.02;
+        }
+        key.geometry.setAttribute("color", new BufferAttribute(keyColors, 3));
+        key.layers.set(1);
+
+        // A zero offset puts a mesh at the capture point itself, which the
+        // frame loop below reads as "nothing to aim at".
+        return [
+            { mesh: dome, offset: new Vector3() },
+            { mesh: key, offset: new Vector3(-2.6, 2.2, 11.8) },
         ];
-        return configs.map(({ offset, size, color }) => {
-            const mesh = new Mesh(
-                new PlaneGeometry(...size),
-                new MeshBasicMaterial({
-                    color,
-                    toneMapped: false,
-                    side: DoubleSide,
-                }),
-            );
-            mesh.layers.set(1);
-            return { mesh, offset };
-        });
     }, []);
     useEffect(
         () => () => {
@@ -276,8 +356,8 @@ export default function MercuryBlocks({
                         : pointerResetSpeed),
             ),
         );
-        // Six extra renders per capture; every fourth frame keeps the
-        // reflections lively without costing the frame budget.
+        // Six renders per capture. The captured environment is static, so this
+        // cadence only has to keep up with the pointer sliding the panels.
         if (captureTick.current++ % 4 !== 0) return;
         capturePosition
             .copy(pointer.value)
@@ -285,13 +365,20 @@ export default function MercuryBlocks({
         cubeCamera.position.copy(capturePosition);
         for (const { mesh: light, offset } of captureLights) {
             light.position.copy(pointer.value).add(offset);
-            light.lookAt(capturePosition);
+            // The enclosure is centred on the capture point and has no
+            // direction to aim; aiming at a point it already occupies would
+            // build a degenerate rotation.
+            if (offset.lengthSq() > 0) light.lookAt(capturePosition);
         }
-        // Out of its own reflection: capturing the blocks would feed the
-        // capture back into itself every update.
-        mesh.current.visible = false;
         cubeCamera.update(gl, scene);
-        mesh.current.visible = true;
+        // The standard material cannot sample this cube map directly: the
+        // engine first prefilters it into a roughness chain, and it only
+        // re-runs that conversion when the texture's prefilter version moves.
+        // A render target never moves it by itself, so without this the
+        // prefilter happens exactly once — on the very first capture — and
+        // every block goes on mirroring that one stale frame forever, sharp
+        // and shimmering as the shards rotate across its texels.
+        cubeTarget.texture.needsPMREMUpdate = true;
     });
     useEffect(() => () => cubeTarget.dispose(), [cubeTarget]);
 
@@ -361,13 +448,16 @@ export default function MercuryBlocks({
                 normal-independent wash (ambient, directional, and diffuse
                 IBL all scale with envMapIntensity too), which is what made
                 every face read as the same flat matte gray. The jittered
-                facet normals and the low roughness carry the reflections. */}
+                facet normals carry the reflections. Roughness is the mip
+                selector into the prefiltered environment, so it stays off the
+                sharpest level: a few thousand small faces each resolving one
+                texel of it is what crawled and flickered. */}
                 <meshStandardMaterial
                     color="#fff9ed"
                     metalness={1}
-                    roughness={0.05}
+                    roughness={0.1}
                     envMap={cubeTarget.texture}
-                    envMapIntensity={1.4}
+                    envMapIntensity={1.2}
                     wireframe={wireframe}
                     onBeforeCompile={configureFadeShader}
                     customProgramCacheKey={() => "mercury-blocks-v10"}

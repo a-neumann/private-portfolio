@@ -4,7 +4,9 @@ import { test } from "bun:test";
 import { Vector3 } from "three";
 import createMercuryBlocks from "./createMercuryBlocks";
 import createMercuryGeometry from "./createMercuryGeometry";
-import createMercuryVolume from "./createMercuryVolume";
+import createMercuryVolume, {
+    defaultSectionSettings,
+} from "./createMercuryVolume";
 
 const volume = createMercuryVolume();
 
@@ -81,4 +83,28 @@ test("blocks fill the whole flow so the pointer can summon them anywhere", () =>
     // pointer gate is the only thing deciding where the cluster lives.
     assert(blocks.some((block) => block.flowPosition < 0.2));
     assert(blocks.some((block) => block.flowPosition > 0.8));
+});
+
+test("the default section settings reproduce the authored volume", () => {
+    const authored = createMercuryVolume();
+    const restored = createMercuryVolume();
+    restored.setSections(defaultSectionSettings());
+    for (const u of [0, 0.26, 0.5, 0.73, 1]) {
+        for (const angle of [0, Math.PI / 2, Math.PI]) {
+            const before = authored.sampleSurface(u, angle, new Vector3());
+            const after = restored.sampleSurface(u, angle, new Vector3());
+            assert(before.distanceTo(after) < 1e-6);
+        }
+    }
+});
+
+test("section settings reshape the thickness and bowl of the volume", () => {
+    const volume = createMercuryVolume();
+    const rest = volume.sampleSurface(0.73, Math.PI / 2, new Vector3()).clone();
+    const settings = defaultSectionSettings();
+    settings.section8Thickness = 1;
+    settings.section8Bowl = 0;
+    volume.setSections(settings);
+    const reshaped = volume.sampleSurface(0.73, Math.PI / 2, new Vector3());
+    assert(rest.distanceTo(reshaped) > 0.1);
 });

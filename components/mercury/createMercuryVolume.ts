@@ -13,7 +13,7 @@ type MercurySection = {
 
 // Independent sections describe the resting volume: a broad lower pocket,
 // a gathered neck, and the taller upper curl. Dimensions are in scene units.
-const sections: MercurySection[] = [
+export const mercurySections: MercurySection[] = [
     {
         u: 0,
         center: [-9, -5.3, 0],
@@ -126,30 +126,79 @@ const sections: MercurySection[] = [
     },
 ];
 
+// The only per-section parameters the settings expose: how thick the
+// cross-section is, and how far it is hollowed into a bowl.
+export type MercurySectionSettings = {
+    [key: `section${number}Thickness`]: number;
+    [key: `section${number}Bowl`]: number;
+};
+
+export const defaultSectionSettings = (): MercurySectionSettings => {
+    const settings: MercurySectionSettings = {};
+    mercurySections.forEach((section, index) => {
+        settings[`section${index + 1}Thickness`] = section.thickness;
+        settings[`section${index + 1}Bowl`] = section.bowl;
+    });
+    return settings;
+};
+
+// Signature of the section controls. Reshaping is as expensive as a twist
+// change, so the geometry rebuild keys on this instead of on the identity of
+// the settings object, which every unrelated control change replaces.
+export const sectionSettingsKey = (settings: MercurySectionSettings) =>
+    mercurySections
+        .map(
+            (_, index) =>
+                `${settings[`section${index + 1}Thickness`]}/${settings[`section${index + 1}Bowl`]}`,
+        )
+        .join(",");
+
+// Layout of one section inside the interpolation buffer, matching the order
+// the values are flattened in below: center, widths, roll, thickness, bowl,
+// ridges, curl.
+const SECTION_VALUES = 11;
+const THICKNESS_VALUE = 6;
+const BOWL_VALUE = 7;
+
 export type MercuryVolume = ReturnType<typeof createMercuryVolume>;
 
-// Where the pointer parks itself when no cursor is over the flow: near the
-// head of the ribbon, so the resting block field hugs the upper end.
-export const POINTER_HOME_U = 0.93;
+// Where the pointer parks itself when no cursor is over the flow: four fifths
+// of the way up the ribbon. Short of the tip, so the resting block field sits
+// on the upper curl rather than clinging to its very end.
+export const POINTER_HOME_U = 0.8;
 
 export default function createMercuryVolume() {
     // Mutable resting-shape parameters. Consumers write to these and then
     // rebuild the geometry and blocks, which keeps dev-control drags cheap.
     const params = { twist: 0 };
-    const values = sections.flatMap((section) => [
-        ...section.center,
-        ...section.widths,
-        section.roll,
-        section.thickness,
-        section.bowl,
-        ...section.ridges,
-        section.curl,
-    ]);
-    const curve = new CubicInterpolant(
-        new Float32Array(sections.map((section) => section.u)),
-        new Float32Array(values),
-        11,
+    const samples = new Float32Array(
+        mercurySections.flatMap((section) => [
+            ...section.center,
+            ...section.widths,
+            section.roll,
+            section.thickness,
+            section.bowl,
+            ...section.ridges,
+            section.curl,
+        ]),
     );
+    const curve = new CubicInterpolant(
+        new Float32Array(mercurySections.map((section) => section.u)),
+        samples,
+        SECTION_VALUES,
+    );
+
+    // Overwrite the thickness and bowl of every section in the buffer the
+    // curve interpolates from; the next geometry rebuild picks them up.
+    function setSections(settings: MercurySectionSettings) {
+        mercurySections.forEach((_, index) => {
+            const offset = index * SECTION_VALUES;
+            samples[offset + THICKNESS_VALUE] =
+                settings[`section${index + 1}Thickness`];
+            samples[offset + BOWL_VALUE] = settings[`section${index + 1}Bowl`];
+        });
+    }
+
     const before = new Vector3();
     const after = new Vector3();
     const tangent = new Vector3();
@@ -247,5 +296,11 @@ export default function createMercuryVolume() {
         return target.set(section[0], section[1], section[2]);
     }
 
-    return { sampleSurface, sampleInterior, sampleCenter, params };
+    return {
+        sampleSurface,
+        sampleInterior,
+        sampleCenter,
+        setSections,
+        params,
+    };
 }

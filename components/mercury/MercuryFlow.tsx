@@ -2,7 +2,11 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useDeferredValue, useEffect, useMemo, useRef } from "react";
 import { DoubleSide, Vector3 } from "three";
 import createMercuryGeometry from "./createMercuryGeometry";
-import createMercuryVolume, { POINTER_HOME_U } from "./createMercuryVolume";
+import createMercuryVolume, {
+    POINTER_HOME_U,
+    sectionSettingsKey,
+    type MercurySectionSettings,
+} from "./createMercuryVolume";
 import MercuryBlocks from "./MercuryBlocks";
 import {
     mercuryFadeShader,
@@ -14,33 +18,45 @@ import {
 } from "./mercuryShaders";
 
 export default function MercuryFlow({
+    sections,
     blockDensity = 0.2,
     blockLife = 2,
     flowSpeed = 1,
     waveAmp = 1,
     pointerResetSpeed = 1,
+    blockBevel = 0.25,
     twist = 0,
     resolution = 1,
     wireframe = false,
 }: {
+    sections: MercurySectionSettings;
     blockDensity?: number;
     blockLife?: number;
     flowSpeed?: number;
     waveAmp?: number;
     pointerResetSpeed?: number;
+    blockBevel?: number;
     twist?: number;
     resolution?: number;
     wireframe?: boolean;
 }) {
     const volume = useMemo(() => createMercuryVolume(), []);
+    // The section controls arrive inside the shared settings object, whose
+    // identity changes whenever any unrelated control moves. The rebuild keys
+    // on their signature instead, and reads the values from the ref.
+    const sectionsRef = useRef(sections);
+    sectionsRef.current = sections;
+    const sectionsKey = sectionSettingsKey(sections);
     // Rebuilding the mesh is the expensive part of a slider drag, so React
     // defers these values and keeps the controls responsive meanwhile.
     const deferredTwist = useDeferredValue(twist);
     const deferredResolution = useDeferredValue(resolution);
+    const deferredSectionsKey = useDeferredValue(sectionsKey);
     const geometry = useMemo(() => {
         volume.params.twist = deferredTwist;
+        volume.setSections(sectionsRef.current);
         return createMercuryGeometry(volume, deferredResolution);
-    }, [volume, deferredTwist, deferredResolution]);
+    }, [volume, deferredTwist, deferredResolution, deferredSectionsKey]);
     // Compiled materials retain these uniform objects. Refs preserve their
     // identity across Fast Refresh and prop changes, unlike memoized values.
     const time = useRef({ value: 0 }).current;
@@ -137,6 +153,7 @@ export default function MercuryFlow({
             {blockDensity > 0 && (
                 <MercuryBlocks
                     volume={volume}
+                    sectionsKey={deferredSectionsKey}
                     time={time}
                     blockTime={blockTime}
                     density={density}
@@ -144,6 +161,7 @@ export default function MercuryFlow({
                     blockLife={blockLifeUniform}
                     pointer={pointer}
                     pointerResetSpeed={pointerResetSpeed}
+                    blockBevel={blockBevel}
                     twist={deferredTwist}
                     wireframe={wireframe}
                 />

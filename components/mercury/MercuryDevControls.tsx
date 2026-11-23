@@ -1,6 +1,10 @@
 import GUI from "lil-gui";
 import { useEffect, useRef } from "react";
 import { css } from "../../styled-system/css";
+import {
+    mercurySections,
+    type MercurySectionSettings,
+} from "./createMercuryVolume";
 
 export type MercurySettings = {
     blockDensity: number;
@@ -8,12 +12,13 @@ export type MercurySettings = {
     flowSpeed: number;
     waveAmp: number;
     pointerResetSpeed: number;
+    blockBevel: number;
     twist: number;
     resolution: number;
     zoom: number;
     lightIntensity: number;
     wireframe: boolean;
-};
+} & MercurySectionSettings;
 
 // Development-only lil-gui panel. The GUI owns a mutable copy of the
 // settings and pushes it back through onChange, so React stays the single
@@ -41,12 +46,30 @@ export default function MercuryDevControls({
         // Ease-back speed of the pointer focus when the cursor leaves the
         // flow; the cursor tracking itself stays fixed and snappy.
         gui.add(params, "pointerResetSpeed", 0.2, 10, 0.1).onChange(sync);
+        // Edge thickness of the block bevel, as a fraction of the block size;
+        // 0 is the hard box, 0.5 rounds the block into a pillow.
+        gui.add(params, "blockBevel", 0, 0.5, 0.01).onChange(sync);
         gui.add(params, "twist", -1, 1, 0.01).onChange(sync);
         // Rebuilding the mesh is expensive, so resolution applies on release.
         gui.add(params, "resolution", 0.25, 1, 0.05).onFinishChange(sync);
         gui.add(params, "zoom", 30, 140, 1).onChange(sync);
         gui.add(params, "lightIntensity", 0, 5, 0.1).onChange(sync);
         gui.add(params, "wireframe").onChange(sync);
+        // Every section of the resting volume exposes its thickness and bowl;
+        // the rest of its shape stays authored in createMercuryVolume.
+        const sections = gui.addFolder("Sections");
+        mercurySections.forEach((_, index) => {
+            const folder = sections.addFolder(`Section ${index + 1}`);
+            folder
+                .add(params, `section${index + 1}Thickness`, 0, 1, 0.005)
+                .onChange(sync);
+            folder
+                .add(params, `section${index + 1}Bowl`, 0, 1, 0.01)
+                .onChange(sync);
+        });
+        // Twenty-two more sliders would push the panel off screen, so the
+        // section folders start collapsed.
+        sections.close();
         return () => gui.destroy();
     }, [params]);
 

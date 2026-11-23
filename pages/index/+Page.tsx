@@ -7,6 +7,7 @@ import MercuryDevControls, {
 } from "../../components/mercury/MercuryDevControls";
 import MercuryEnvironment from "../../components/mercury/MercuryEnvironment";
 import MercuryFlow from "../../components/mercury/MercuryFlow";
+import { defaultSectionSettings } from "../../components/mercury/createMercuryVolume";
 import { MERCURY_BACKGROUND } from "../../components/mercury/mercuryShaders";
 import { css } from "../../styled-system/css";
 
@@ -21,16 +22,18 @@ function CameraZoom({ zoom }: { zoom: number }) {
 
 export default function Page() {
     const [settings, setSettings] = useState<MercurySettings>({
-        blockDensity: 0.2,
+        blockDensity: 0.1,
         blockLife: 2,
-        flowSpeed: 1,
-        waveAmp: 1,
-        pointerResetSpeed: 1,
-        twist: 0,
-        resolution: 0.8,
+        flowSpeed: 2.5,
+        waveAmp: 1.4,
+        pointerResetSpeed: 0.35,
+        blockBevel: 0.05,
+        twist: 0.25,
+        resolution: 0.6,
         zoom: 70,
         lightIntensity: 2,
         wireframe: false,
+        ...defaultSectionSettings(),
     });
     return (
         <main
@@ -69,11 +72,13 @@ export default function Page() {
                 <Suspense fallback={null}>
                     <MercuryEnvironment />
                     <MercuryFlow
+                        sections={settings}
                         blockDensity={settings.blockDensity}
                         blockLife={settings.blockLife}
                         flowSpeed={settings.flowSpeed}
                         waveAmp={settings.waveAmp}
                         pointerResetSpeed={settings.pointerResetSpeed}
+                        blockBevel={settings.blockBevel}
                         twist={settings.twist}
                         resolution={settings.resolution}
                         wireframe={settings.wireframe}
