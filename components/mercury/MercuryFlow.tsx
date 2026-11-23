@@ -16,6 +16,7 @@ import {
 } from "./mercuryShaders";
 import useMercuryTouch from "./useMercuryTouch";
 import useReducedMotion from "./useReducedMotion";
+import { DISSOLVE_SPACING } from "./usePointerFocus";
 
 /**
  * The ribbon itself: the resting volume meshed, deformed on the GPU, and wired
@@ -41,6 +42,8 @@ export default function MercuryFlow({
     shadowSoftness = 22,
     shadowSpacing = 5,
     shadowOffset = 28,
+    dissolveStrength = 1,
+    dissolveSize = 6,
 }: {
     sections: MercurySectionSettings;
     blockDensity?: number;
@@ -61,6 +64,8 @@ export default function MercuryFlow({
     shadowSoftness?: number;
     shadowSpacing?: number;
     shadowOffset?: number;
+    dissolveStrength?: number;
+    dissolveSize?: number;
 }) {
     const volume = useMemo(() => createMercuryVolume(), []);
     // The section controls arrive inside the shared settings object, whose
@@ -88,6 +93,7 @@ export default function MercuryFlow({
         () =>
             createMercuryUniforms(
                 volume.sampleCenter(POINTER_SWEEP_TOP_U, new Vector3()),
+                POINTER_SWEEP_TOP_U + DISSOLVE_SPACING,
             ),
         [volume],
     );
@@ -104,6 +110,8 @@ export default function MercuryFlow({
         : Math.min(viewport.width / 18, viewport.height / 12.4);
 
     useFrame((_, delta) => {
+        uniforms.uDissolveStrength.value = dissolveStrength;
+        uniforms.uDissolveSize.value = dissolveSize;
         uniforms.uBlocks.value = blockDensity;
         uniforms.uBlockLife.value = blockLife;
         uniforms.uWave.value = waveAmp;
@@ -151,7 +159,7 @@ export default function MercuryFlow({
                         applyMercuryUniforms(shader, uniforms);
                         patchMercurySurfaceShader(shader);
                     }}
-                    customProgramCacheKey={() => "mercury-surface-v10"}
+                    customProgramCacheKey={() => "mercury-surface-v11"}
                 />
             </mesh>
             {blockDensity > 0 && (

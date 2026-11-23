@@ -21,6 +21,7 @@ const mercurySharedShader = /* glsl */ `
     uniform float uWave;
     uniform float uBlockLife;
     uniform vec3 uPointer;
+    uniform float uDissolvePosition;
     // Touch response: the rest-space point the surface was grabbed at, how far
     // it is currently held out, and where the cursor is (xyz) with how much of
     // the hover swell it earns (w).
@@ -152,6 +153,36 @@ const mercurySurfacePositionShader = /* glsl */ `
 `;
 
 const mercurySurfaceFragmentShader = /* glsl */ `
+    uniform sampler2D uDissolveMask;
+    uniform vec2 uResolution;
+    uniform float uPixelRatio;
+    uniform float uDissolveStrength;
+    uniform float uDissolveSize;
+
+    float mercuryPixelHash(vec2 cell) {
+        return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+    }
+
+    float mercuryPixelDissolve() {
+        vec2 pixel = gl_FragCoord.xy / uPixelRatio;
+        // Nested cells give small grains, medium chips and occasional larger
+        // missing squares. Their seeds stay fixed as the band passes through.
+        float size = uDissolveSize;
+        vec2 parent = floor(pixel / (size * 4.0));
+        if (mercuryPixelHash(parent + 19.7) > 0.94) size *= 4.0;
+        else if (mercuryPixelHash(floor(pixel / (size * 2.0)) + 5.3) > 0.6) size *= 2.0;
+        vec2 cell = floor(pixel / size);
+        vec2 center = (cell + 0.5) * size;
+        vec2 coverage = texture2D(uDissolveMask, center / uResolution).rg;
+        float band = coverage.g / max(coverage.r, 0.001);
+        // The untouched silhouette protects the broad reflective center.
+        // Sampling at the cell center keeps every cut square, on both faces.
+        float edge = 1.0 - smoothstep(0.48, 0.97, coverage.r);
+        float variation = 0.8 + 0.2 * sin(center.x * 0.045 + sin(center.y * 0.035));
+        float amount = edge * band * variation * uDissolveStrength;
+        float threshold = mix(0.08, 0.88, mercuryPixelHash(center + 41.1));
+        return smoothstep(threshold, threshold + 0.16, amount);
+    }
     varying float vFlowPosition;
     varying vec3 vRestPosition;
     ${mercurySharedShader}
@@ -160,12 +191,14 @@ const mercurySurfaceFragmentShader = /* glsl */ `
 const mercurySurfaceClipShader = /* glsl */ `
     float transition = uBlocks * pointerGate(vRestPosition);
     if (transition > mercuryCellThreshold(vRestPosition)) discard;
+    float pixelDissolve = mercuryPixelDissolve();
+    if (pixelDissolve > 0.995) discard;
 `;
 
 const mercuryFadeShader = /* glsl */ `
     #include <dithering_fragment>
     vec3 mercuryBackgroundColor = ${mercuryBackgroundColor};
-    gl_FragColor.rgb = mix(mercuryBackgroundColor, gl_FragColor.rgb, mercuryFade(vFlowPosition));
+    gl_FragColor.rgb = mix(mercuryBackgroundColor, gl_FragColor.rgb, mercuryFade(vFlowPosition) * (1.0 - pixelDissolve));
 `;
 
 const mercuryBlockVertexShader = /* glsl */ `
@@ -287,9 +320,11 @@ export function patchMercuryBlockFadeShader(shader: MercuryShader) {
 export const mercuryShadowVertexShader = /* glsl */ `
     attribute float flowPosition;
     varying float vFlowPosition;
+    varying vec3 vRestPosition;
     ${mercurySharedShader}
     void main() {
         vFlowPosition = flowPosition;
+        vRestPosition = position;
         gl_Position = projectionMatrix * modelViewMatrix
             * vec4(deformMercury(position, flowPosition), 1.0);
     }
@@ -297,8 +332,19 @@ export const mercuryShadowVertexShader = /* glsl */ `
 
 export const mercuryShadowFragmentShader = /* glsl */ `
     varying float vFlowPosition;
+    varying vec3 vRestPosition;
     ${mercurySharedShader}
     void main() {
-        gl_FragColor = vec4(vec3(mercuryFade(vFlowPosition)), 1.0);
+        // Low-frequency motion bends the traveling band into uneven fingers;
+        // the pixel grid itself never jitters or changes its random seeds.
+        float noise = sin(vRestPosition.x * 2.7 + vRestPosition.y * 1.8 + uTime * 0.10)
+            + 0.45 * sin(vRestPosition.y * 5.1 - vRestPosition.x * 1.3 - uTime * 0.07);
+        float distanceToBand = abs(vFlowPosition - uDissolvePosition + noise * 0.022);
+        float band = 1.0 - smoothstep(0.025, 0.14, distanceToBand);
+        // Keep a clear zone outside the blocks' 3-unit spawn radius, even
+        // where neighboring parts of the ribbon bend toward one another.
+        band *= smoothstep(3.8, 4.8, distance(vRestPosition, uPointer));
+        float coverage = mercuryFade(vFlowPosition);
+        gl_FragColor = vec4(coverage, coverage * band, 0.0, 1.0);
     }
 `;

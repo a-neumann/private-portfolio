@@ -61,6 +61,7 @@ export default function MercuryBlocks({
         pointer: uniforms.uPointer,
         reducedMotion,
         resetSpeed: pointerResetSpeed,
+        dissolvePosition: uniforms.uDissolvePosition,
     });
 
     const blocks = useMemo(

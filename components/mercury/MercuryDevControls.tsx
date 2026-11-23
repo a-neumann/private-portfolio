@@ -26,6 +26,8 @@ export type MercurySettings = {
     shadowSoftness: number;
     shadowSpacing: number;
     shadowOffset: number;
+    dissolveStrength: number;
+    dissolveSize: number;
 } & MercurySectionSettings;
 
 // The panel owns the ranges, so it owns the starting values too: a slider and
@@ -49,6 +51,8 @@ export const defaultMercurySettings = (): MercurySettings => ({
     shadowSoftness: 40,
     shadowSpacing: 4.5,
     shadowOffset: 45,
+    dissolveStrength: 1,
+    dissolveSize: 6,
     ...defaultSectionSettings(),
 });
 
@@ -93,6 +97,10 @@ export default function MercuryDevControls({
         shadow.add(params, "shadowSpacing", 3, 10, 0.25).onChange(sync);
         shadow.add(params, "shadowOffset", 0, 90, 1).onChange(sync);
         shadow.close();
+        const dissolve = gui.addFolder("Pixel dissolve");
+        dissolve.add(params, "dissolveStrength", 0, 1.5, 0.01).onChange(sync);
+        dissolve.add(params, "dissolveSize", 2, 12, 0.5).onChange(sync);
+        dissolve.close();
         // Touch response. Wobble is how long the ribbon rings after being let
         // go; radius is how wide a region of it a grab owns; stretch is how far
         // that region runs ahead of and behind the cursor, which is what makes

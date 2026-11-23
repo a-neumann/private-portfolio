@@ -18,6 +18,8 @@ const POINTER_FOLLOW_SPEED = 5;
 const POINTER_SAMPLE_INTERVAL = 0.3;
 // Seconds for the idle focus to travel down the ribbon and back.
 const POINTER_SWEEP_PERIOD = 22;
+// Curve-space separation, independent of the origin's speed.
+export const DISSOLVE_SPACING = 0.24;
 
 // Idle focus position: a cosine between the sweep bounds, so its velocity is
 // zero at both ends and the focus never jerks when it turns around.
@@ -63,6 +65,7 @@ export default function usePointerFocus({
     pointer,
     reducedMotion,
     resetSpeed,
+    dissolvePosition,
 }: {
     volume: MercuryVolume;
     // Object whose world transform carries the flow into volume space.
@@ -72,6 +75,7 @@ export default function usePointerFocus({
     // holds still instead of walking the ribbon on its own.
     reducedMotion: RefObject<boolean>;
     resetSpeed: number;
+    dissolvePosition: IUniform<number>;
 }) {
     const probe = useFlowPlaneProbe(reference);
     const hit = useRef(new Vector3()).current;
@@ -88,6 +92,8 @@ export default function usePointerFocus({
     // R3F reports the pointer at the screen center before any real movement;
     // ignore it until the cursor has actually moved.
     const moved = useRef(false);
+    const segment = useRef(new Vector3()).current;
+    const relative = useRef(new Vector3()).current;
 
     useEffect(() => {
         const mark = () => {
@@ -122,5 +128,35 @@ export default function usePointerFocus({
         // instead of starting the ease from still every time.
         const speed = overFlow.current ? POINTER_FOLLOW_SPEED : resetSpeed;
         damp3(pointer.value, target, 2 / speed, delta);
-    });
+
+        // Locate the eased block origin along the centerline so the dissolve
+        // can keep a fixed separation, including while the pointer is parked.
+        let closest = Infinity;
+        let position = POINTER_SWEEP_TOP_U;
+        for (let index = 0; index < volume.centers.length - 1; index++) {
+            const start = volume.centers[index];
+            segment.subVectors(volume.centers[index + 1], start);
+            relative.subVectors(pointer.value, start);
+            const along = Math.min(
+                1,
+                Math.max(
+                    0,
+                    relative.dot(segment) /
+                        Math.max(segment.lengthSq(), 0.000001),
+                ),
+            );
+            const distance = relative
+                .addScaledVector(segment, -along)
+                .lengthSq();
+            if (distance >= closest) continue;
+            closest = distance;
+            position = (index + along) / (volume.centers.length - 1);
+        }
+        // The authored flow runs from high u (top right) to low u (bottom
+        // left). Always trail on its high-u side, regardless of pointer travel.
+        // The origin is already eased; another lag would let it overtake us.
+        dissolvePosition.value = position + DISSOLVE_SPACING;
+        // Leave the target unclamped: near an endpoint the band fades off the
+        // ribbon instead of piling up against the blocks.
+    }, -1);
 }

@@ -32,17 +32,17 @@ const blurFragmentShader = /* glsl */ `
     uniform vec2 uDirection;
     varying vec2 vUv;
     void main() {
-        float coverage = 0.0;
+        vec2 coverage = vec2(0.0);
         float total = 0.0;
         for (int i = -8; i <= 8; i++) {
             float weight = exp(-float(i * i) / 18.0);
             vec2 uv = vUv + uDirection * float(i);
             float inside = step(0.0, uv.x) * step(uv.x, 1.0)
                 * step(0.0, uv.y) * step(uv.y, 1.0);
-            coverage += texture2D(uMask, uv).r * weight * inside;
+            coverage += texture2D(uMask, uv).rg * weight * inside;
             total += weight;
         }
-        gl_FragColor = vec4(vec3(coverage / total), 1.0);
+        gl_FragColor = vec4(coverage / total, 0.0, 1.0);
     }
 `;
 
@@ -183,7 +183,16 @@ export default function MercuryShadow({
         resources.dots.uniforms.uOffset.value.set(-offset, -offset * 0.65);
         resources.dots.uniforms.uSpacing.value = spacing;
         resources.dots.uniforms.uOpacity.value = opacity;
-        if (!source.current || opacity <= 0) return;
+        // R remains the unchanged dot-shadow coverage; G carries the moving
+        // dissolve band. Reuse the same capture and blur for both effects.
+        uniforms.uDissolveMask.value = blurred.texture;
+        uniforms.uResolution.value.set(size.width, size.height);
+        uniforms.uPixelRatio.value = gl.getPixelRatio();
+        if (
+            !source.current ||
+            (opacity <= 0 && uniforms.uDissolveStrength.value <= 0)
+        )
+            return;
         source.current.updateWorldMatrix(true, false);
         resources.mesh.matrix.copy(source.current.matrixWorld);
 

@@ -75,6 +75,8 @@ export default function Page() {
                         shadowSoftness={settings.shadowSoftness}
                         shadowSpacing={settings.shadowSpacing}
                         shadowOffset={settings.shadowOffset}
+                        dissolveStrength={settings.dissolveStrength}
+                        dissolveSize={settings.dissolveSize}
                     />
                 </Suspense>
                 <CameraZoom zoom={settings.zoom} />
