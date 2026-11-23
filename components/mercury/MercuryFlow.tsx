@@ -1,5 +1,11 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useDeferredValue, useEffect, useMemo, useRef } from "react";
+import {
+    useDeferredValue,
+    useEffect,
+    useMemo,
+    useRef,
+    type RefObject,
+} from "react";
 import { DoubleSide, Group, Vector3, type Mesh } from "three";
 import createMercuryGeometry from "./createMercuryGeometry";
 import createMercuryUniforms from "./createMercuryUniforms";
@@ -10,6 +16,7 @@ import createMercuryVolume, {
 } from "./createMercuryVolume";
 import MercuryBlocks from "./MercuryBlocks";
 import MercuryShadow from "./MercuryShadow";
+import type { MercuryCodeAnchor } from "./MercuryCodeOverlay";
 import {
     applyMercuryUniforms,
     patchMercurySurfaceShader,
@@ -25,6 +32,7 @@ import { DISSOLVE_SPACING } from "./usePointerFocus";
  * of uniforms, because both are views of a single volume.
  */
 export default function MercuryFlow({
+    codeAnchor,
     sections,
     blockDensity = 0.2,
     blockLife = 2,
@@ -45,6 +53,8 @@ export default function MercuryFlow({
     dissolveStrength = 1,
     dissolveSize = 6,
 }: {
+    /** Filled in with a function that says where the ribbon is on screen. */
+    codeAnchor?: RefObject<MercuryCodeAnchor | null>;
     sections: MercurySectionSettings;
     blockDensity?: number;
     blockLife?: number;
@@ -103,11 +113,35 @@ export default function MercuryFlow({
     const reducedMotion = useReducedMotion();
     useMercuryTouch({ volume, group, uniforms, wobble: pullWobble });
 
-    const { viewport } = useThree();
+    const { viewport, size, camera } = useThree();
     const portrait = viewport.width < viewport.height * 0.8;
     const scale = portrait
         ? Math.min(viewport.width / 12, viewport.height / 18)
         : Math.min(viewport.width / 18, viewport.height / 12.4);
+
+    // Where the code overlay should begin a panel: a point of the resting
+    // centerline taken through the group's live transform and the camera, so the
+    // answer follows the layout, the portrait rotation and the zoom without the
+    // overlay knowing any of them exist. It is installed as a function and called
+    // once per panel, so nothing here is projected per frame.
+    const projected = useRef(new Vector3());
+    useEffect(() => {
+        if (!codeAnchor) return;
+        codeAnchor.current = () => {
+            if (!group.current) return null;
+            // The middle of the ribbon: both tips run thin and near an edge.
+            volume.sampleCenter(0.1 + Math.random() * 0.8, projected.current);
+            group.current.localToWorld(projected.current);
+            projected.current.project(camera);
+            return {
+                x: (projected.current.x * 0.5 + 0.5) * size.width,
+                y: (-projected.current.y * 0.5 + 0.5) * size.height,
+            };
+        };
+        return () => {
+            codeAnchor.current = null;
+        };
+    }, [codeAnchor, volume, camera, size.width, size.height]);
 
     useFrame((_, delta) => {
         uniforms.uDissolveStrength.value = dissolveStrength;

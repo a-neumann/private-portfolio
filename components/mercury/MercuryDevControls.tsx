@@ -26,6 +26,12 @@ export type MercurySettings = {
     shadowSoftness: number;
     shadowSpacing: number;
     shadowOffset: number;
+    codeColumns: number;
+    codeScale: number;
+    codeSpeed: number;
+    codeHold: number;
+    codeFade: number;
+    codeGap: number;
     dissolveStrength: number;
     dissolveSize: number;
 } & MercurySectionSettings;
@@ -47,10 +53,16 @@ export const defaultMercurySettings = (): MercurySettings => ({
     zoom: 70,
     lightIntensity: 2,
     wireframe: false,
-    shadowOpacity: 0.75,
+    shadowOpacity: 1,
     shadowSoftness: 40,
     shadowSpacing: 4.5,
     shadowOffset: 45,
+    codeColumns: 52,
+    codeScale: 0.7,
+    codeSpeed: 90,
+    codeHold: 1,
+    codeFade: 0.2,
+    codeGap: 4,
     dissolveStrength: 1,
     dissolveSize: 6,
     ...defaultSectionSettings(),
@@ -101,6 +113,17 @@ export default function MercuryDevControls({
         dissolve.add(params, "dissolveStrength", 0, 1.5, 0.01).onChange(sync);
         dissolve.add(params, "dissolveSize", 2, 12, 0.5).onChange(sync);
         dissolve.close();
+        // The code overlay is a plain layer over the canvas: horizontal text on a
+        // small black block, spawned wherever the ribbon happens to be. Everything
+        // but the block's own size applies live.
+        const code = gui.addFolder("Code");
+        code.add(params, "codeColumns", 16, 56, 1).onChange(sync);
+        code.add(params, "codeScale", 0.5, 2.5, 0.05).onChange(sync);
+        code.add(params, "codeSpeed", 4, 90, 1).onChange(sync);
+        code.add(params, "codeHold", 0.2, 10, 0.1).onChange(sync);
+        code.add(params, "codeFade", 0.05, 2, 0.05).onChange(sync);
+        code.add(params, "codeGap", 0, 14, 0.1).onChange(sync);
+        code.close();
         // Touch response. Wobble is how long the ribbon rings after being let
         // go; radius is how wide a region of it a grab owns; stretch is how far
         // that region runs ahead of and behind the cursor, which is what makes

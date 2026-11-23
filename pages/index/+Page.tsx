@@ -1,12 +1,15 @@
 import { Stats } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { ACESFilmicToneMapping } from "three";
 import MercuryDevControls, {
     defaultMercurySettings,
 } from "../../components/mercury/MercuryDevControls";
 import MercuryEnvironment from "../../components/mercury/MercuryEnvironment";
 import MercuryFlow from "../../components/mercury/MercuryFlow";
+import MercuryCodeOverlay, {
+    type MercuryCodeAnchor,
+} from "../../components/mercury/MercuryCodeOverlay";
 import { MERCURY_BACKGROUND } from "../../components/mercury/mercuryShaders";
 import { css } from "../../styled-system/css";
 
@@ -21,6 +24,9 @@ function CameraZoom({ zoom }: { zoom: number }) {
 
 export default function Page() {
     const [settings, setSettings] = useState(defaultMercurySettings);
+    // The scene fills this in; the overlay asks it where the ribbon is each time
+    // it wants a panel.
+    const codeAnchor = useRef<MercuryCodeAnchor | null>(null);
     return (
         <main
             className={css({
@@ -58,6 +64,7 @@ export default function Page() {
                 <Suspense fallback={null}>
                     <MercuryEnvironment />
                     <MercuryFlow
+                        codeAnchor={codeAnchor}
                         sections={settings}
                         blockDensity={settings.blockDensity}
                         blockLife={settings.blockLife}
@@ -81,6 +88,15 @@ export default function Page() {
                 </Suspense>
                 <CameraZoom zoom={settings.zoom} />
             </Canvas>
+            <MercuryCodeOverlay
+                anchor={codeAnchor}
+                columns={settings.codeColumns}
+                scale={settings.codeScale}
+                speed={settings.codeSpeed}
+                hold={settings.codeHold}
+                fade={settings.codeFade}
+                gap={settings.codeGap}
+            />
             {import.meta.env.DEV && (
                 <MercuryDevControls
                     settings={settings}
