@@ -23,6 +23,7 @@ import createMercuryBlocks from "./createMercuryBlocks";
 import type { MercuryVolume } from "./createMercuryVolume";
 import {
     MERCURY_BLOCK_SIZE,
+    mercuryBlockFadeShader,
     mercuryBlockVertexShader,
     mercuryBlockPositionShader,
 } from "./mercuryShaders";
@@ -71,6 +72,20 @@ export default function MercuryBlocks({
             ),
         [blocks],
     );
+    const blockDrifts = useMemo(
+        () =>
+            new InstancedBufferAttribute(
+                new Float32Array(
+                    blocks.flatMap((block) => [
+                        block.drift.x,
+                        block.drift.y,
+                        block.drift.z,
+                    ]),
+                ),
+                3,
+            ),
+        [blocks],
+    );
 
     // A flat face mirrors exactly one environment direction, which renders
     // as one uniform color per face — a sticker, not a mirror. Tilting each
@@ -106,10 +121,11 @@ export default function MercuryBlocks({
     }, []);
 
     // Assigned in a layout effect so the first frame the renderer draws
-    // already carries the instanced attribute.
+    // already carries the instanced attributes.
     useLayoutEffect(() => {
         blockGeometry.setAttribute("flowPosition", flowPositions);
-    }, [blockGeometry, flowPositions]);
+        blockGeometry.setAttribute("blockDrift", blockDrifts);
+    }, [blockGeometry, flowPositions, blockDrifts]);
 
     useEffect(() => () => blockGeometry.dispose(), [blockGeometry]);
 
@@ -234,6 +250,32 @@ export default function MercuryBlocks({
         );
     }
 
+    // The depth material only needs the vertex patch; the visible material
+    // additionally fades metalness, roughness, and color toward a dull
+    // background-colored cube as the block leaves the volume.
+    function configureFadeShader(
+        shader: Parameters<MeshStandardMaterial["onBeforeCompile"]>[0],
+    ) {
+        configureVertexShader(shader);
+        shader.fragmentShader = mercuryBlockFadeShader + shader.fragmentShader;
+        shader.fragmentShader = shader.fragmentShader
+            .replace(
+                "#include <color_fragment>",
+                "#include <color_fragment>\n" +
+                    "diffuseColor.rgb = mix(mercuryBlockBackgroundColor, diffuseColor.rgb, vBlockFade);",
+            )
+            .replace(
+                "#include <metalnessmap_fragment>",
+                "#include <metalnessmap_fragment>\n" +
+                    "metalnessFactor *= vBlockFade;",
+            )
+            .replace(
+                "#include <roughnessmap_fragment>",
+                "#include <roughnessmap_fragment>\n" +
+                    "roughnessFactor = mix(1.0, roughnessFactor, vBlockFade);",
+            );
+    }
+
     return (
         <>
             <instancedMesh
@@ -256,14 +298,14 @@ export default function MercuryBlocks({
                     envMap={cubeTarget.texture}
                     envMapIntensity={1.4}
                     wireframe={wireframe}
-                    onBeforeCompile={configureVertexShader}
-                    customProgramCacheKey={() => "mercury-blocks-v6"}
+                    onBeforeCompile={configureFadeShader}
+                    customProgramCacheKey={() => "mercury-blocks-v8"}
                 />
                 <meshDepthMaterial
                     attach="customDepthMaterial"
                     depthPacking={RGBADepthPacking}
                     onBeforeCompile={configureVertexShader}
-                    customProgramCacheKey={() => "mercury-block-depth-v5"}
+                    customProgramCacheKey={() => "mercury-block-depth-v7"}
                 />
             </instancedMesh>
             {captureLights.map(({ mesh: light }) => (

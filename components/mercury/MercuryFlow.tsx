@@ -121,7 +121,7 @@ export default function MercuryFlow({
                                 mercuryFadeShader,
                             );
                     }}
-                    customProgramCacheKey={() => "mercury-surface-v6"}
+                    customProgramCacheKey={() => "mercury-surface-v7"}
                 />
             </mesh>
             {blockDensity > 0 && (

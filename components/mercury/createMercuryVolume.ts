@@ -236,5 +236,12 @@ export default function createMercuryVolume() {
             .lerp(top, (MathUtils.clamp(depth, -1, 1) + 1) / 2);
     }
 
-    return { sampleSurface, sampleInterior, params };
+    // Resting centerline point at flow position u, used to derive the
+    // outward direction blocks drift along when they leave the volume.
+    function sampleCenter(u: number, target: Vector3) {
+        const section = curve.evaluate(MathUtils.clamp(u, 0, 1));
+        return target.set(section[0], section[1], section[2]);
+    }
+
+    return { sampleSurface, sampleInterior, sampleCenter, params };
 }

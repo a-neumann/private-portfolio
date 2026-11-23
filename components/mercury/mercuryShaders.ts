@@ -45,11 +45,15 @@ export const mercurySharedShader = /* glsl */ `
     // appear, then a seeded gap before the next cycle. Runs on its own
     // clock (uBlockTime) so flowSpeed never scales the animation length.
     // uBlocks gates the share of blocks that participate (density).
-    float blockLifecycle(vec3 anchor) {
+    // The departing out-param reports whether the block is in its vanish
+    // half, so the exit-only effects (drift away, lose metalness) never
+    // touch appearing blocks, which simply grow in place as they always did.
+    float blockLifecycle(vec3 anchor, out float departing) {
         vec3 cell = floor(anchor / ${MERCURY_BLOCK_SIZE.toFixed(2)});
         float phaseSeed = fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
         float periodSeed = fract(sin(dot(cell, vec3(269.5, 183.3, 421.1))) * 24634.6345);
         float densitySeed = fract(sin(dot(cell, vec3(91.7, 241.3, 63.9))) * 17346.327);
+        departing = 0.0;
         if (densitySeed > uBlocks) return 0.0;
         float life = max(0.1, uBlockLife);
         float dwell = 0.5 + periodSeed * 2.5;
@@ -63,6 +67,7 @@ export const mercurySharedShader = /* glsl */ `
             emergence = 1.0;
         } else if (t < 2.0 * life + dwell) {
             emergence = 1.0 - (t - life - dwell) / life;
+            departing = 1.0;
         }
         return smoothstep(0.0, 1.0, emergence);
     }
@@ -116,14 +121,32 @@ export const mercuryFadeShader = /* glsl */ `
 
 export const mercuryBlockVertexShader = /* glsl */ `
     attribute float flowPosition;
+    attribute vec3 blockDrift;
+    varying float vBlockFade;
     ${mercurySharedShader}
 `;
 
 export const mercuryBlockPositionShader = /* glsl */ `
     vec3 anchor = instanceMatrix[3].xyz;
-    float emergence = blockLifecycle(anchor);
+    float departing;
+    float emergence = blockLifecycle(anchor, departing);
+    // Exit progress stays zero while the block appears or dwells, so those
+    // halves are unchanged: grow in place, full metalness. Only the vanish
+    // half carries the shard away from the ribbon along its seeded outward
+    // direction and lets it dull into the background.
+    float exit = departing * (1.0 - emergence);
+    vBlockFade = 1.0 - exit;
     // The boxes stay axis-aligned; the deform offset below stays in
     // volume space because the instance matrices are translation-only.
     vec3 transformed = position * emergence * 0.985
-        + deformMercury(anchor, flowPosition) - anchor;
+        + deformMercury(anchor, flowPosition) - anchor
+        + blockDrift * exit * 1.5;
+`;
+
+// Fragment-side companion: as a block leaves (vBlockFade -> 0) it loses its
+// metalness and sharp reflections and takes on the scene background color,
+// ending as a dull matte cube that nearly disappears into the backdrop.
+export const mercuryBlockFadeShader = /* glsl */ `
+    varying float vBlockFade;
+    const vec3 mercuryBlockBackgroundColor = vec3(210.0, 204.0, 193.0) / 255.0;
 `;

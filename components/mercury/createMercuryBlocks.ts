@@ -8,7 +8,16 @@ import { MERCURY_BLOCK_SIZE } from "./mercuryShaders";
 export type MercuryBlock = {
     position: Vector3;
     flowPosition: number;
+    drift: Vector3;
 };
+
+// Deterministic per-cell hash in [0, 1).
+function hashCell(x: number, y: number, z: number, salt: number) {
+    const noise =
+        Math.sin((x + 1) * 127.1 * salt + (y + 1) * 311.7 + (z + 1) * 74.7) *
+        43758.5453;
+    return noise - Math.floor(noise);
+}
 
 export default function createMercuryBlocks(
     volume: MercuryVolume,
@@ -52,10 +61,24 @@ export default function createMercuryBlocks(
             }
         }
     }
-    return Array.from(cells.values(), (cell) => ({
-        position: cell.position,
-        flowPosition: cell.flowPosition / cell.samples,
-    })).filter(
+    const center = new Vector3();
+    const blocks = Array.from(cells.entries(), ([key, cell]) => {
+        const [x, y, z] = key.split(",").map(Number);
+        const flowPosition = cell.flowPosition / cell.samples;
+        // Outward from the centerline at the block's flow position, with a
+        // seeded perturbation so departing shards fan out instead of moving
+        // in one rigid formation.
+        volume.sampleCenter(flowPosition, center);
+        const drift = cell.position.clone().sub(center);
+        if (drift.lengthSq() < 1e-4) drift.set(0, 1, 0);
+        drift.normalize();
+        drift.x += (hashCell(x, y, z, 1.7) - 0.5) * 0.6;
+        drift.y += (hashCell(x, y, z, 2.3) - 0.5) * 0.6;
+        drift.z += (hashCell(x, y, z, 3.1) - 0.5) * 0.6;
+        drift.normalize();
+        return { position: cell.position, flowPosition, drift };
+    }).filter(
         (block) => mercuryTransition(block.position, block.flowPosition) > 0.02,
     );
+    return blocks;
 }
