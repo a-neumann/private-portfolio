@@ -26,6 +26,7 @@ import {
     Matrix4,
     SphereGeometry,
     Vector3,
+    Vector4,
     WebGLCubeRenderTarget,
     type InstancedMesh,
     type IUniform,
@@ -85,6 +86,14 @@ type Props = {
     wave: IUniform<number>;
     blockLife: IUniform<number>;
     pointer: IUniform<Vector3>;
+    // The touch response, owned by the flow: where the surface was grabbed,
+    // how far it is held out, and where the cursor is. The blocks ride the same
+    // deformMercury as the ribbon, so they follow a drag without any extra work.
+    grab: IUniform<Vector3>;
+    pull: IUniform<Vector3>;
+    touch: IUniform<Vector4>;
+    pullRadius: IUniform<number>;
+    pullStretch: IUniform<number>;
     pointerResetSpeed: number;
     // Shared with the flow's own clock: while reduced motion is on, the focus
     // holds still instead of walking the ribbon on its own.
@@ -103,6 +112,11 @@ export default function MercuryBlocks({
     wave,
     blockLife,
     pointer,
+    grab,
+    pull,
+    touch,
+    pullRadius,
+    pullStretch,
     pointerResetSpeed,
     reducedMotion,
     blockBevel,
@@ -263,12 +277,6 @@ export default function MercuryBlocks({
     // Position within the idle cycle: 0 at the top of the sweep, 0.5 at the
     // bottom, 1 back at the top.
     const idlePhase = useRef(0);
-    const flowCenters = useMemo(() => {
-        const centers: Vector3[] = [];
-        for (let index = 0; index <= 48; index++)
-            centers.push(volume.sampleCenter(index / 48, new Vector3()));
-        return centers;
-    }, [volume]);
     // R3F reports the pointer at the screen center before any real movement;
     // ignore it until the cursor has actually moved.
     const pointerMoved = useRef(false);
@@ -371,10 +379,7 @@ export default function MercuryBlocks({
                 mesh.current.worldToLocal(pointerHit);
                 const wasOverFlow = pointerOverFlow.current;
                 pointerOverFlow.current =
-                    pointerMoved.current &&
-                    flowCenters.some(
-                        (center) => pointerHit.distanceTo(center) < 2.5,
-                    );
+                    pointerMoved.current && volume.onFlow(pointerHit);
                 if (pointerOverFlow.current) {
                     pointerTarget.copy(pointerHit);
                 } else if (wasOverFlow) {
@@ -383,9 +388,13 @@ export default function MercuryBlocks({
                     // ribbon to catch up with whatever phase it reached.
                     let nearest = 0;
                     let closest = Infinity;
-                    for (let index = 0; index < flowCenters.length; index++) {
+                    for (
+                        let index = 0;
+                        index < volume.centers.length;
+                        index++
+                    ) {
                         const distance = pointer.value.distanceToSquared(
-                            flowCenters[index],
+                            volume.centers[index],
                         );
                         if (distance < closest) {
                             closest = distance;
@@ -393,7 +402,7 @@ export default function MercuryBlocks({
                         }
                     }
                     idlePhase.current = sweepPhase(
-                        nearest / (flowCenters.length - 1),
+                        nearest / (volume.centers.length - 1),
                     );
                 }
             }
@@ -460,6 +469,11 @@ export default function MercuryBlocks({
         shader.uniforms.uWave = wave;
         shader.uniforms.uBlockLife = blockLife;
         shader.uniforms.uPointer = pointer;
+        shader.uniforms.uGrab = grab;
+        shader.uniforms.uPull = pull;
+        shader.uniforms.uTouch = touch;
+        shader.uniforms.uPullRadius = pullRadius;
+        shader.uniforms.uPullStretch = pullStretch;
         shader.vertexShader = mercuryBlockVertexShader + shader.vertexShader;
         shader.vertexShader = shader.vertexShader.replace(
             "#include <begin_vertex>",
@@ -519,13 +533,13 @@ export default function MercuryBlocks({
                     envMapIntensity={1.2}
                     wireframe={wireframe}
                     onBeforeCompile={configureFadeShader}
-                    customProgramCacheKey={() => "mercury-blocks-v10"}
+                    customProgramCacheKey={() => "mercury-blocks-v12"}
                 />
                 <meshDepthMaterial
                     attach="customDepthMaterial"
                     depthPacking={RGBADepthPacking}
                     onBeforeCompile={configureVertexShader}
-                    customProgramCacheKey={() => "mercury-block-depth-v9"}
+                    customProgramCacheKey={() => "mercury-block-depth-v11"}
                 />
             </instancedMesh>
             {captureLights.map(({ mesh: light }) => (

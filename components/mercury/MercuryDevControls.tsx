@@ -11,6 +11,9 @@ export type MercurySettings = {
     blockLife: number;
     flowSpeed: number;
     waveAmp: number;
+    pullWobble: number;
+    pullRadius: number;
+    pullStretch: number;
     pointerResetSpeed: number;
     blockBevel: number;
     twist: number;
@@ -55,6 +58,14 @@ export default function MercuryDevControls({
         gui.add(params, "zoom", 30, 140, 1).onChange(sync);
         gui.add(params, "lightIntensity", 0, 5, 0.1).onChange(sync);
         gui.add(params, "wireframe").onChange(sync);
+        // Touch response. Wobble is how long the ribbon rings after being let
+        // go; radius is how wide a region of it a grab owns; stretch is how far
+        // that region runs ahead of and behind the cursor, which is what makes
+        // neighbouring sections come along rather than stay put.
+        const touch = gui.addFolder("Touch");
+        touch.add(params, "pullWobble", 0, 1, 0.01).onChange(sync);
+        touch.add(params, "pullRadius", 0.8, 5, 0.05).onChange(sync);
+        touch.add(params, "pullStretch", 0, 1, 0.01).onChange(sync);
         // Every section of the resting volume exposes its thickness and bowl;
         // the rest of its shape stays authored in createMercuryVolume.
         const sections = gui.addFolder("Sections");

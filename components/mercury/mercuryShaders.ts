@@ -8,8 +8,49 @@ export const mercurySharedShader = /* glsl */ `
     uniform float uWave;
     uniform float uBlockLife;
     uniform vec3 uPointer;
+    // Touch response: the rest-space point the surface was grabbed at, how far
+    // it is currently held out, and where the cursor is (xyz) with how much of
+    // the hover swell it earns (w).
+    uniform vec3 uGrab;
+    uniform vec3 uPull;
+    uniform vec4 uTouch;
+    // Shape of the grip: how wide a region of the ribbon a grab owns, and how
+    // far that region runs ahead of and behind the cursor.
+    uniform float uPullRadius;
+    uniform float uPullStretch;
+
+    // A soft bulge anchored to a rest-space point and held out by an offset.
+    // Distance is measured in a space squashed onto the offset axis, so the
+    // bulge elongates in the direction it is being dragged instead of staying
+    // a round dimple — that elongation is what reads as stretched metal rather
+    // than a sphere shoved around. Below a threshold the offset direction is
+    // meaningless (a sub-pixel drag would make the squash axis jitter), so the
+    // falloff degenerates to a plain round one, which is what the hover swell
+    // wants anyway.
+    float mercuryGrip(
+        vec3 point,
+        vec3 anchor,
+        vec3 offset,
+        float radius,
+        float stretch
+    ) {
+        float travel = length(offset);
+        vec3 axis = travel > 0.05 ? offset / travel : vec3(0.0);
+        vec3 direction = point - anchor;
+        float along = dot(direction, axis);
+        float across = length(direction - axis * along);
+        // Only the along axis is squeezed, so a grab takes the sections ahead
+        // of and behind it with it rather than leaving everything past the grip
+        // where it was.
+        float reach = sqrt(along * along * mix(1.0, 0.2, stretch) + across * across);
+        return smoothstep(radius + travel * 0.8, 0.0, reach);
+    }
 
     vec3 deformMercury(vec3 point, float u) {
+        // Both grips are measured in rest space, before the wave moves the
+        // point, so they stay anchored to the material they were placed on.
+        point += uPull * mercuryGrip(point, uGrab, uPull, uPullRadius, uPullStretch);
+        point.z += 0.07 * uTouch.w * mercuryGrip(point, uTouch.xyz, vec3(0.0), 1.7, 0.0);
         float envelope = sin(clamp(u, 0.0, 1.0) * 3.14159265);
         float wave = u * 17.0 + uTime * 0.20;
         point.x += envelope * 0.08 * uWave * sin(wave * 0.7 + point.z);

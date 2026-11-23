@@ -26,6 +26,9 @@ export default function Page() {
         blockLife: 2,
         flowSpeed: 2.5,
         waveAmp: 1.4,
+        pullWobble: 0.3,
+        pullRadius: 5,
+        pullStretch: 1,
         pointerResetSpeed: 0.35,
         blockBevel: 0.05,
         twist: 0.25,
@@ -77,6 +80,9 @@ export default function Page() {
                         blockLife={settings.blockLife}
                         flowSpeed={settings.flowSpeed}
                         waveAmp={settings.waveAmp}
+                        pullWobble={settings.pullWobble}
+                        pullRadius={settings.pullRadius}
+                        pullStretch={settings.pullStretch}
                         pointerResetSpeed={settings.pointerResetSpeed}
                         blockBevel={settings.blockBevel}
                         twist={settings.twist}

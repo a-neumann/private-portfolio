@@ -298,10 +298,29 @@ export default function createMercuryVolume() {
         return target.set(section[0], section[1], section[2]);
     }
 
+    // Resting centerline samples along the whole ribbon. The section settings
+    // only expose thickness and bowl, so the centerline never moves and these
+    // can be baked once at construction.
+    const centers: Vector3[] = [];
+    for (let index = 0; index <= 48; index++)
+        centers.push(sampleCenter(index / 48, new Vector3()));
+
+    // Whether a volume-space point lies on the ribbon at all: close to the
+    // centerline anywhere along its length. Both the spawn focus and the touch
+    // response need this test, and neither should own the tolerance.
+    function onFlow(point: Vector3, reach = 2.5) {
+        const squared = reach * reach;
+        for (const center of centers)
+            if (point.distanceToSquared(center) < squared) return true;
+        return false;
+    }
+
     return {
         sampleSurface,
         sampleInterior,
         sampleCenter,
+        centers,
+        onFlow,
         setSections,
         params,
     };
