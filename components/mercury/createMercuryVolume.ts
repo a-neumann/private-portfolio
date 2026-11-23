@@ -128,6 +128,10 @@ const sections: MercurySection[] = [
 
 export type MercuryVolume = ReturnType<typeof createMercuryVolume>;
 
+// Where the pointer parks itself when no cursor is over the flow: near the
+// head of the ribbon, so the resting block field hugs the upper end.
+export const POINTER_HOME_U = 0.93;
+
 export default function createMercuryVolume() {
     // Mutable resting-shape parameters. Consumers write to these and then
     // rebuild the geometry and blocks, which keeps dev-control drags cheap.

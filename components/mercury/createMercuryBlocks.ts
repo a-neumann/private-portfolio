@@ -1,8 +1,5 @@
 import { Vector3 } from "three";
 import type { MercuryVolume } from "./createMercuryVolume";
-import mercuryTransition, {
-    MERCURY_TRANSITION_BOUNDS,
-} from "./mercuryTransition";
 import { MERCURY_BLOCK_SIZE } from "./mercuryShaders";
 
 export type MercuryBlock = {
@@ -27,18 +24,15 @@ export default function createMercuryBlocks(
         { position: Vector3; flowPosition: number; samples: number }
     >();
     const position = new Vector3();
-    // Sample the interior, not just its skin, so the exposed cluster remains solid.
-    for (let ring = 110; ring <= 198; ring++) {
+    // Sample the whole interior of the flow, not just its skin, so the
+    // pointer can summon the cluster to any point along the ribbon. Which
+    // cells are alive is decided entirely on the GPU by the pointer gate.
+    for (let ring = 1; ring <= 199; ring++) {
         const u = ring / 200;
         for (let column = 0; column <= 64; column++) {
             const across = column / 32 - 1;
             for (let layer = 0; layer <= 4; layer++) {
                 volume.sampleInterior(u, across, layer / 2 - 1, position);
-                if (
-                    position.x < MERCURY_TRANSITION_BOUNDS.side[0] ||
-                    position.y > MERCURY_TRANSITION_BOUNDS.height[1]
-                )
-                    continue;
                 const x = Math.floor(position.x / MERCURY_BLOCK_SIZE);
                 const y = Math.floor(position.y / MERCURY_BLOCK_SIZE);
                 const z = Math.floor(position.z / MERCURY_BLOCK_SIZE);
@@ -77,8 +71,6 @@ export default function createMercuryBlocks(
         drift.z += (hashCell(x, y, z, 3.1) - 0.5) * 0.6;
         drift.normalize();
         return { position: cell.position, flowPosition, drift };
-    }).filter(
-        (block) => mercuryTransition(block.position, block.flowPosition) > 0.02,
-    );
+    });
     return blocks;
 }

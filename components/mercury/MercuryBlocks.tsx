@@ -9,7 +9,9 @@ import {
     LinearMipmapLinearFilter,
     Mesh,
     MeshBasicMaterial,
+    Plane,
     PlaneGeometry,
+    Raycaster,
     RGBADepthPacking,
     type MeshStandardMaterial,
     InstancedBufferAttribute,
@@ -20,7 +22,7 @@ import {
     type IUniform,
 } from "three";
 import createMercuryBlocks from "./createMercuryBlocks";
-import type { MercuryVolume } from "./createMercuryVolume";
+import { POINTER_HOME_U, type MercuryVolume } from "./createMercuryVolume";
 import {
     MERCURY_BLOCK_SIZE,
     mercuryBlockFadeShader,
@@ -30,6 +32,13 @@ import {
 
 const UP = new Vector3(0, 1, 0);
 const X_AXIS = new Vector3(1, 0, 0);
+// How fast the focus tracks the cursor while it hovers the flow. The ease
+// back to the home point has its own (tunable, slower) speed instead.
+const POINTER_FOLLOW_SPEED = 5;
+// Raw pointer events arrive jittery, so the raycast is only resampled on
+// this cadence; the easing below still runs every frame toward the last
+// sample, which smooths the noise out entirely.
+const POINTER_SAMPLE_INTERVAL = 0.3;
 
 const seeded = (index: number, salt: number) => {
     const noise = Math.sin((index + 1) * salt) * 43758.5453;
@@ -43,6 +52,8 @@ type Props = {
     density: IUniform<number>;
     wave: IUniform<number>;
     blockLife: IUniform<number>;
+    pointer: IUniform<Vector3>;
+    pointerResetSpeed: number;
     twist: number;
     wireframe: boolean;
 };
@@ -54,6 +65,8 @@ export default function MercuryBlocks({
     density,
     wave,
     blockLife,
+    pointer,
+    pointerResetSpeed,
     twist,
     wireframe,
 }: Props) {
@@ -149,11 +162,39 @@ export default function MercuryBlocks({
         camera.layers.enable(1);
         return camera;
     }, [cubeTarget]);
-    const clusterCenter = useMemo(() => {
-        const center = new Vector3();
-        for (const block of blocks) center.add(block.position);
-        return center.divideScalar(Math.max(1, blocks.length));
-    }, [blocks]);
+    // Pointer focus: the cursor is cast onto the flow's plane and carried
+    // into volume space, where it becomes the sole spawn region (pointerGate
+    // in the shaders). The pointer is "over the flow" when the hit lands
+    // near the centerline anywhere along the ribbon; otherwise it eases back
+    // to its home near the head, so the resting field hugs the upper end.
+    const pointerRay = useMemo(() => new Raycaster(), []);
+    const flowPlane = useMemo(() => new Plane(new Vector3(0, 0, 1), 0), []);
+    const pointerHit = useRef(new Vector3()).current;
+    const pointerHome = useMemo(
+        () => volume.sampleCenter(POINTER_HOME_U, new Vector3()),
+        [volume],
+    );
+    // The throttled raycast result: the focus eases toward this fixed
+    // sample, which is refreshed every POINTER_SAMPLE_INTERVAL seconds.
+    const pointerSample = useRef(POINTER_SAMPLE_INTERVAL);
+    const pointerTarget = useRef(pointerHome.clone()).current;
+    const pointerOverFlow = useRef(false);
+    const flowCenters = useMemo(() => {
+        const centers: Vector3[] = [];
+        for (let index = 0; index <= 48; index++)
+            centers.push(volume.sampleCenter(index / 48, new Vector3()));
+        return centers;
+    }, [volume]);
+    // R3F reports the pointer at the screen center before any real movement;
+    // ignore it until the cursor has actually moved.
+    const pointerMoved = useRef(false);
+    useEffect(() => {
+        const mark = () => {
+            pointerMoved.current = true;
+        };
+        window.addEventListener("pointermove", mark);
+        return () => window.removeEventListener("pointermove", mark);
+    }, []);
     // Hot bands that ride along with the capture point so they always sit in
     // the front faces' mirror corridor (local azimuth 0, the axis-aligned
     // +z normal). Layer 1: only the capture cameras see them. Two bright
@@ -204,17 +245,46 @@ export default function MercuryBlocks({
     );
     const captureTick = useRef(0);
     const capturePosition = useRef(new Vector3()).current;
-    useFrame(() => {
+    useFrame((state, delta) => {
         if (!mesh.current) return;
+        // Pointer focus update: resample the cursor on a fixed cadence and
+        // ease toward the sample every frame. Following the raw per-frame
+        // pointer made the focus jitter; a throttled target cannot.
+        pointerSample.current -= delta;
+        if (pointerSample.current <= 0) {
+            pointerSample.current = POINTER_SAMPLE_INTERVAL;
+            pointerRay.setFromCamera(state.pointer, state.camera);
+            if (pointerRay.ray.intersectPlane(flowPlane, pointerHit)) {
+                mesh.current.worldToLocal(pointerHit);
+                pointerOverFlow.current =
+                    pointerMoved.current &&
+                    flowCenters.some(
+                        (center) => pointerHit.distanceTo(center) < 2.5,
+                    );
+                pointerTarget.copy(
+                    pointerOverFlow.current ? pointerHit : pointerHome,
+                );
+            }
+        }
+        pointer.value.lerp(
+            pointerTarget,
+            Math.min(
+                1,
+                delta *
+                    (pointerOverFlow.current
+                        ? POINTER_FOLLOW_SPEED
+                        : pointerResetSpeed),
+            ),
+        );
         // Six extra renders per capture; every fourth frame keeps the
         // reflections lively without costing the frame budget.
         if (captureTick.current++ % 4 !== 0) return;
         capturePosition
-            .copy(clusterCenter)
+            .copy(pointer.value)
             .applyMatrix4(mesh.current.matrixWorld);
         cubeCamera.position.copy(capturePosition);
         for (const { mesh: light, offset } of captureLights) {
-            light.position.copy(clusterCenter).add(offset);
+            light.position.copy(pointer.value).add(offset);
             light.lookAt(capturePosition);
         }
         // Out of its own reflection: capturing the blocks would feed the
@@ -243,6 +313,7 @@ export default function MercuryBlocks({
         shader.uniforms.uBlocks = density;
         shader.uniforms.uWave = wave;
         shader.uniforms.uBlockLife = blockLife;
+        shader.uniforms.uPointer = pointer;
         shader.vertexShader = mercuryBlockVertexShader + shader.vertexShader;
         shader.vertexShader = shader.vertexShader.replace(
             "#include <begin_vertex>",
@@ -299,13 +370,13 @@ export default function MercuryBlocks({
                     envMapIntensity={1.4}
                     wireframe={wireframe}
                     onBeforeCompile={configureFadeShader}
-                    customProgramCacheKey={() => "mercury-blocks-v8"}
+                    customProgramCacheKey={() => "mercury-blocks-v10"}
                 />
                 <meshDepthMaterial
                     attach="customDepthMaterial"
                     depthPacking={RGBADepthPacking}
                     onBeforeCompile={configureVertexShader}
-                    customProgramCacheKey={() => "mercury-block-depth-v7"}
+                    customProgramCacheKey={() => "mercury-block-depth-v9"}
                 />
             </instancedMesh>
             {captureLights.map(({ mesh: light }) => (

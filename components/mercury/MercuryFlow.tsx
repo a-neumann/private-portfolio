@@ -1,8 +1,8 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useDeferredValue, useEffect, useMemo, useRef } from "react";
-import { DoubleSide } from "three";
+import { DoubleSide, Vector3 } from "three";
 import createMercuryGeometry from "./createMercuryGeometry";
-import createMercuryVolume from "./createMercuryVolume";
+import createMercuryVolume, { POINTER_HOME_U } from "./createMercuryVolume";
 import MercuryBlocks from "./MercuryBlocks";
 import {
     mercuryFadeShader,
@@ -18,6 +18,7 @@ export default function MercuryFlow({
     blockLife = 2,
     flowSpeed = 1,
     waveAmp = 1,
+    pointerResetSpeed = 1,
     twist = 0,
     resolution = 1,
     wireframe = false,
@@ -26,6 +27,7 @@ export default function MercuryFlow({
     blockLife?: number;
     flowSpeed?: number;
     waveAmp?: number;
+    pointerResetSpeed?: number;
     twist?: number;
     resolution?: number;
     wireframe?: boolean;
@@ -47,6 +49,13 @@ export default function MercuryFlow({
     const density = useRef({ value: blockDensity }).current;
     const blockLifeUniform = useRef({ value: blockLife }).current;
     const wave = useRef({ value: waveAmp }).current;
+    // The pointer is the single spawn control for the block field and the
+    // holes it carves in the ribbon, so both materials share one uniform.
+    // It starts parked near the head of the flow, the resting cluster.
+    const pointer = useMemo(
+        () => ({ value: volume.sampleCenter(POINTER_HOME_U, new Vector3()) }),
+        [volume],
+    );
     const reducedMotion = useRef(false);
     const { viewport } = useThree();
     const portrait = viewport.width < viewport.height * 0.8;
@@ -96,6 +105,7 @@ export default function MercuryFlow({
                         shader.uniforms.uBlocks = density;
                         shader.uniforms.uWave = wave;
                         shader.uniforms.uBlockLife = blockLifeUniform;
+                        shader.uniforms.uPointer = pointer;
                         shader.vertexShader =
                             mercurySurfaceVertexShader + shader.vertexShader;
                         shader.vertexShader = shader.vertexShader
@@ -121,7 +131,7 @@ export default function MercuryFlow({
                                 mercuryFadeShader,
                             );
                     }}
-                    customProgramCacheKey={() => "mercury-surface-v7"}
+                    customProgramCacheKey={() => "mercury-surface-v8"}
                 />
             </mesh>
             {blockDensity > 0 && (
@@ -132,6 +142,8 @@ export default function MercuryFlow({
                     density={density}
                     wave={wave}
                     blockLife={blockLifeUniform}
+                    pointer={pointer}
+                    pointerResetSpeed={pointerResetSpeed}
                     twist={deferredTwist}
                     wireframe={wireframe}
                 />

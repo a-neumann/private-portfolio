@@ -25,6 +25,7 @@ export default function Page() {
         blockLife: 2,
         flowSpeed: 1,
         waveAmp: 1,
+        pointerResetSpeed: 1,
         twist: 0,
         resolution: 0.8,
         zoom: 70,
@@ -72,6 +73,7 @@ export default function Page() {
                         blockLife={settings.blockLife}
                         flowSpeed={settings.flowSpeed}
                         waveAmp={settings.waveAmp}
+                        pointerResetSpeed={settings.pointerResetSpeed}
                         twist={settings.twist}
                         resolution={settings.resolution}
                         wireframe={settings.wireframe}

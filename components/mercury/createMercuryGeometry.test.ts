@@ -5,7 +5,6 @@ import { Vector3 } from "three";
 import createMercuryBlocks from "./createMercuryBlocks";
 import createMercuryGeometry from "./createMercuryGeometry";
 import createMercuryVolume from "./createMercuryVolume";
-import mercuryTransition from "./mercuryTransition";
 
 const volume = createMercuryVolume();
 
@@ -65,10 +64,10 @@ test("interior samples stay between the two sides of each section", () => {
     }
 });
 
-test("blocks occupy unique cells within the shared transition region", () => {
+test("blocks fill the whole flow so the pointer can summon them anywhere", () => {
     const blocks = createMercuryBlocks(volume);
     assert(blocks.length > 0);
-    assert(blocks.length < 2000, "Keep the initial cluster bounded");
+    assert(blocks.length < 6000, "Keep the instance count bounded");
     const cells = new Set(
         blocks.map((block) => block.position.toArray().join(",")),
     );
@@ -76,11 +75,10 @@ test("blocks occupy unique cells within the shared transition region", () => {
     for (const block of blocks) {
         assert(block.position.toArray().every(Number.isFinite));
         assert(block.flowPosition >= 0 && block.flowPosition <= 1);
-        assert(mercuryTransition(block.position, block.flowPosition) > 0.02);
+        assert(block.drift.length() > 0.99 && block.drift.length() < 1.01);
     }
-    assert.equal(mercuryTransition(new Vector3(-5, -3, 0), 0.3), 0);
-    assert.equal(mercuryTransition(new Vector3(7.8, 5.85, 0), 1), 0);
-    // The upper curl near the far top-right tip participates, so blocks
-    // run all the way to the head of the flow.
-    assert(mercuryTransition(new Vector3(6.4, 4.8, 0), 0.94) > 0.02);
+    // Cells exist near both the tail and the head of the ribbon, so the
+    // pointer gate is the only thing deciding where the cluster lives.
+    assert(blocks.some((block) => block.flowPosition < 0.2));
+    assert(blocks.some((block) => block.flowPosition > 0.8));
 });

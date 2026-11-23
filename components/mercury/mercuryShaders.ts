@@ -1,11 +1,5 @@
-import { MERCURY_TRANSITION_BOUNDS } from "./mercuryTransition";
-
 export const MERCURY_BACKGROUND = "#d2ccc1";
 export const MERCURY_BLOCK_SIZE = 0.32;
-
-// Both renderers evaluate these functions in the same resting coordinates.
-// The transition stays attached to the moving volume rather than screen space.
-const { alongStart, alongEnd, side, height } = MERCURY_TRANSITION_BOUNDS;
 
 export const mercurySharedShader = /* glsl */ `
     uniform float uTime;
@@ -13,6 +7,7 @@ export const mercurySharedShader = /* glsl */ `
     uniform float uBlocks;
     uniform float uWave;
     uniform float uBlockLife;
+    uniform vec3 uPointer;
 
     vec3 deformMercury(vec3 point, float u) {
         float envelope = sin(clamp(u, 0.0, 1.0) * 3.14159265);
@@ -26,12 +21,12 @@ export const mercurySharedShader = /* glsl */ `
         return point;
     }
 
-    float mercuryTransition(vec3 point, float u) {
-        float along = smoothstep(${alongStart[0].toFixed(2)}, ${alongStart[1].toFixed(2)}, u)
-            * (1.0 - smoothstep(${alongEnd[0].toFixed(2)}, ${alongEnd[1].toFixed(2)}, u));
-        float side = smoothstep(${side[0].toFixed(2)}, ${side[1].toFixed(2)}, point.x);
-        float height = 1.0 - smoothstep(${height[0].toFixed(2)}, ${height[1].toFixed(2)}, point.y);
-        return uBlocks * along * side * height;
+    // The single spawn control: blocks (and the holes they carve in the
+    // ribbon) live inside a soft radius around the pointer. When the cursor
+    // leaves the flow, uPointer eases back to its home near the head, so
+    // the default field is just the pointer parked at the upper end.
+    float pointerGate(vec3 point) {
+        return smoothstep(3.0, 1.5, distance(point, uPointer));
     }
 
     float mercuryCellThreshold(vec3 point) {
@@ -109,7 +104,7 @@ export const mercurySurfaceFragmentShader = /* glsl */ `
 `;
 
 export const mercurySurfaceClipShader = /* glsl */ `
-    float transition = mercuryTransition(vRestPosition, vFlowPosition);
+    float transition = uBlocks * pointerGate(vRestPosition);
     if (transition > mercuryCellThreshold(vRestPosition)) discard;
 `;
 
@@ -130,6 +125,11 @@ export const mercuryBlockPositionShader = /* glsl */ `
     vec3 anchor = instanceMatrix[3].xyz;
     float departing;
     float emergence = blockLifecycle(anchor, departing);
+    // The pointer is the only spawn region: blocks live inside a soft radius
+    // around uPointer, which rests near the head of the flow when no cursor
+    // is over it. The gate only scales the emergence, so the lifecycle keeps
+    // running underneath and blocks fade in/out instead of popping.
+    emergence *= pointerGate(anchor);
     // Exit progress stays zero while the block appears or dwells, so those
     // halves are unchanged: grow in place, full metalness. Only the vanish
     // half carries the shard away from the ribbon along its seeded outward

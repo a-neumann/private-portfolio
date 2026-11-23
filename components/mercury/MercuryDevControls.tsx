@@ -7,6 +7,7 @@ export type MercurySettings = {
     blockLife: number;
     flowSpeed: number;
     waveAmp: number;
+    pointerResetSpeed: number;
     twist: number;
     resolution: number;
     zoom: number;
@@ -37,6 +38,9 @@ export default function MercuryDevControls({
         gui.add(params, "blockLife", 0.5, 5, 0.1).onChange(sync);
         gui.add(params, "flowSpeed", 0, 10, 0.05).onChange(sync);
         gui.add(params, "waveAmp", 0, 2, 0.05).onChange(sync);
+        // Ease-back speed of the pointer focus when the cursor leaves the
+        // flow; the cursor tracking itself stays fixed and snappy.
+        gui.add(params, "pointerResetSpeed", 0.2, 10, 0.1).onChange(sync);
         gui.add(params, "twist", -1, 1, 0.01).onChange(sync);
         // Rebuilding the mesh is expensive, so resolution applies on release.
         gui.add(params, "resolution", 0.25, 1, 0.05).onFinishChange(sync);
