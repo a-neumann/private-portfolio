@@ -6,7 +6,7 @@ import { css } from "../../styled-system/css";
 
 const BACKGROUND = "#d2ccc1";
 
-// A closed, flattened cross-section gives the liquid rounded edges and a real
+// Blend oval and capsule cross-sections for softly rounded rims and a real
 // underside. Deformation and its surface normals are evaluated on the GPU.
 const flowVertexShader = /* glsl */ `
     uniform float uTime;
@@ -35,7 +35,10 @@ const flowVertexShader = /* glsl */ `
         float x = (u - 0.5) * 17.8;
         float t = uTime;
         float angle = parameter.y * 6.28318530718;
-        float across = cos(angle);
+        float rim = cos(angle);
+        const float roundness = 0.5;
+        float roundedAcross = 2.0 * smoothstep(-0.6, 0.6, rim) - 1.0;
+        float across = mix(rim, roundedAcross, roundness);
         vec3 center = flowCenter(u);
         center.y -= uFold * 0.95 * sin(parameter.x * 3.14159265);
         center.z += uFold * 0.35;
@@ -59,10 +62,16 @@ const flowVertexShader = /* glsl */ `
             0.38 * across * across
             + 0.25 * sin(across * 3.8 + x * 0.65 + t * 0.18)
             + 0.045 * sin(wave + across * 4.0)
-            + 0.11 * sin(across * 7.0 + x * 0.52 + t * 0.13) * pow(abs(across), 3.0)
+            + 0.055 * sin(across * 7.0 + x * 0.52 + t * 0.13) * pow(abs(across), 3.0)
         );
-        float thickness = (0.055 + 0.035 * envelope) * sin(angle);
-        return center + crossAxis * across * width + foldAxis * (fold + thickness);
+        float radius = min(width * 0.8,
+            (0.10 + 0.26 * envelope) * mix(1.0, 0.75, uFold));
+        float lateral = mix(width * rim,
+            (width - radius) * roundedAcross + radius * rim, roundness);
+        float thickness = mix(
+            (0.025 + 0.28 * envelope) * mix(1.0, 0.75, uFold),
+            radius, roundness) * sin(angle);
+        return center + crossAxis * lateral + foldAxis * (fold + thickness);
     }
 `;
 
@@ -98,12 +107,12 @@ function MercuryFlow({ fold = false }: { fold?: boolean }) {
         <mesh scale={scale} rotation={[0, 0, rotation]} frustumCulled={false}>
             <planeGeometry args={[1, 1, fold ? 160 : 256, 48]} />
             <meshPhysicalMaterial
-                color="#eeeae2"
+                color="#fff0d6"
                 metalness={1}
-                roughness={0.085}
+                roughness={0.04}
                 clearcoat={1}
-                clearcoatRoughness={0.08}
-                envMapIntensity={1.3}
+                clearcoatRoughness={0.03}
+                envMapIntensity={2.2}
                 side={DoubleSide}
                 onBeforeCompile={(shader) => {
                     shader.uniforms.uTime = time;
@@ -136,9 +145,10 @@ function MercuryFlow({ fold = false }: { fold?: boolean }) {
                             float fade = smoothstep(0.015, 0.18, vFlowPosition)
                                 * (1.0 - smoothstep(0.81, 0.985, vFlowPosition));
                             vec3 backgroundColor = vec3(210.0, 204.0, 193.0) / 255.0;
-                            // Keep the background tint even in HDR highlights,
-                            // which filmic tone mapping otherwise pushes to white.
-                            vec3 reflectionColor = gl_FragColor.rgb * backgroundColor;
+                            // Preserve the warm hue without capping the silver
+                            // highlights at the background's darker brightness.
+                            vec3 reflectionColor = gl_FragColor.rgb
+                                * (backgroundColor / backgroundColor.r);
                             gl_FragColor.rgb = mix(backgroundColor, reflectionColor, fade);
                         `,
                     );
@@ -171,41 +181,59 @@ export default function Page() {
                 <Suspense fallback={null}>
                     {/* CC0 studio by Greg Zaal: https://polyhaven.com/a/studio_small_03 */}
                     <Environment
-                        files="/environments/studio_small_03_1k.hdr"
+                        files="/environments/studio_small_03_2k.hdr"
                         environmentRotation={[0, 0.8, 0]}
-                        resolution={512}
+                        resolution={1024}
+                        frames={1}
                     >
                         <mesh scale={50}>
                             <sphereGeometry args={[1, 32, 16]} />
                             <meshBasicMaterial
-                                color={BACKGROUND}
+                                color="#e4cda5"
                                 side={BackSide}
                                 transparent
-                                opacity={0.055}
+                                opacity={0.06}
                                 depthWrite={false}
                             />
                         </mesh>
                         <Lightformer
                             position={[-3, 5, 4]}
                             target={[0, 0, 0]}
-                            scale={[7, 3]}
-                            color={BACKGROUND}
-                            intensity={3}
+                            scale={[7, 1.6]}
+                            color="#fff3dc"
+                            intensity={7}
                         />
                         <Lightformer
                             position={[4, -3, 2]}
                             target={[0, 0, 0]}
                             scale={[3, 6]}
-                            color={BACKGROUND}
-                            intensity={2}
+                            color="#e9bc79"
+                            intensity={3.3}
                         />
                         <Lightformer
                             position={[-5, -1, -4]}
                             target={[0, 0, 0]}
-                            scale={[2, 8]}
-                            color={BACKGROUND}
-                            intensity={3}
+                            scale={[0.8, 8]}
+                            color="#fffaf0"
+                            intensity={6.5}
                         />
+                        <Lightformer
+                            position={[1, 4, -6]}
+                            target={[0, 0, 0]}
+                            scale={[0.35, 9]}
+                            color="#fff9ec"
+                            intensity={10}
+                        />
+                        {[-2.4, 0, 2.4].map((height) => (
+                            <Lightformer
+                                key={height}
+                                position={[5, height, 5]}
+                                target={[0, 0, 0]}
+                                scale={[1.8, 1.3]}
+                                color="#fffaf0"
+                                intensity={6}
+                            />
+                        ))}
                     </Environment>
                     <MercuryFlow />
                     <MercuryFlow fold />
