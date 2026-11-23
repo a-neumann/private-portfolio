@@ -17,12 +17,22 @@ const sections: MercurySection[] = [
     {
         u: 0,
         center: [-9, -5.3, 0],
-        widths: [0.02, 0.02],
+        widths: [0.5, 0.6],
         roll: -0.4,
-        thickness: 0.015,
+        thickness: 0.09,
         bowl: 0,
         ridges: [0, 0],
         curl: 0,
+    },
+    {
+        u: 0.05,
+        center: [-7.95, -4.75, 0.05],
+        widths: [0.62, 0.74],
+        roll: -0.48,
+        thickness: 0.12,
+        bowl: 0.12,
+        ridges: [0.1, 0.06],
+        curl: -0.08,
     },
     {
         u: 0.12,
@@ -119,6 +129,9 @@ const sections: MercurySection[] = [
 export type MercuryVolume = ReturnType<typeof createMercuryVolume>;
 
 export default function createMercuryVolume() {
+    // Mutable resting-shape parameters. Consumers write to these and then
+    // rebuild the geometry and blocks, which keeps dev-control drags cheap.
+    const params = { twist: 0 };
     const values = sections.flatMap((section) => [
         ...section.center,
         ...section.widths,
@@ -142,6 +155,19 @@ export default function createMercuryVolume() {
     const foldAxis = new Vector3();
     const top = new Vector3();
     const bottom = new Vector3();
+    const twistOffset = new Vector3();
+
+    // Rodrigues rotation of `vector` around the unit `axis`.
+    function rotateAroundAxis(vector: Vector3, axis: Vector3, angle: number) {
+        const cosine = Math.cos(angle);
+        const sine = Math.sin(angle);
+        const along = axis.dot(vector);
+        twistOffset.crossVectors(axis, vector).multiplyScalar(sine);
+        vector
+            .multiplyScalar(cosine)
+            .addScaledVector(axis, along * (1 - cosine))
+            .add(twistOffset);
+    }
 
     function sampleSurface(u: number, angle: number, target: Vector3) {
         u = MathUtils.clamp(u, 0, 1);
@@ -162,6 +188,11 @@ export default function createMercuryVolume() {
             .copy(sideways)
             .multiplyScalar(-Math.sin(roll))
             .addScaledVector(depth, Math.cos(roll));
+        if (params.twist !== 0) {
+            const twistAngle = params.twist * u * Math.PI * 2;
+            rotateAroundAxis(crossAxis, tangent, twistAngle);
+            rotateAroundAxis(foldAxis, tangent, twistAngle);
+        }
 
         const rim = Math.cos(angle);
         const roundedAcross = 2 * MathUtils.smoothstep(rim, -0.6, 0.6) - 1;
@@ -205,5 +236,5 @@ export default function createMercuryVolume() {
             .lerp(top, (MathUtils.clamp(depth, -1, 1) + 1) / 2);
     }
 
-    return { sampleSurface, sampleInterior };
+    return { sampleSurface, sampleInterior, params };
 }

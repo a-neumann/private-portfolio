@@ -1,9 +1,12 @@
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from "three";
 import type { MercuryVolume } from "./createMercuryVolume";
 
-export default function createMercuryGeometry(volume: MercuryVolume) {
-    const lengthSegments = 256;
-    const ringSegments = 64;
+export default function createMercuryGeometry(
+    volume: MercuryVolume,
+    resolution = 1,
+) {
+    const lengthSegments = Math.max(16, Math.round(256 * resolution));
+    const ringSegments = Math.max(8, Math.round(64 * resolution));
     const positions: number[] = [];
     const flowPositions: number[] = [];
     const tangents: number[] = [];

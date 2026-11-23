@@ -10,13 +10,14 @@ const { alongStart, alongEnd, side, height } = MERCURY_TRANSITION_BOUNDS;
 export const mercurySharedShader = /* glsl */ `
     uniform float uTime;
     uniform float uBlocks;
+    uniform float uWave;
 
     vec3 deformMercury(vec3 point, float u) {
         float envelope = sin(clamp(u, 0.0, 1.0) * 3.14159265);
         float wave = u * 17.0 + uTime * 0.20;
-        point.x += envelope * 0.08 * sin(wave * 0.7 + point.z);
-        point.y += envelope * 0.24 * sin(wave + point.x * 0.12);
-        point.z += envelope * (
+        point.x += envelope * 0.08 * uWave * sin(wave * 0.7 + point.z);
+        point.y += envelope * 0.24 * uWave * sin(wave + point.x * 0.12);
+        point.z += envelope * uWave * (
             0.35 * sin(wave + point.y * 0.6)
             + 0.12 * sin(u * 31.0 + uTime * 0.16 + point.x * 0.4)
         );

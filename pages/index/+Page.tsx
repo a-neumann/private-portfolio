@@ -1,12 +1,35 @@
-import { Canvas } from "@react-three/fiber";
-import { Suspense } from "react";
+import { Stats } from "@react-three/drei";
+import { Canvas, useThree } from "@react-three/fiber";
+import { Suspense, useEffect, useState } from "react";
 import { ACESFilmicToneMapping } from "three";
+import MercuryDevControls, {
+    type MercurySettings,
+} from "../../components/mercury/MercuryDevControls";
 import MercuryEnvironment from "../../components/mercury/MercuryEnvironment";
 import MercuryFlow from "../../components/mercury/MercuryFlow";
 import { MERCURY_BACKGROUND } from "../../components/mercury/mercuryShaders";
 import { css } from "../../styled-system/css";
 
+function CameraZoom({ zoom }: { zoom: number }) {
+    const camera = useThree((state) => state.camera);
+    useEffect(() => {
+        camera.zoom = zoom;
+        camera.updateProjectionMatrix();
+    }, [camera, zoom]);
+    return null;
+}
+
 export default function Page() {
+    const [settings, setSettings] = useState<MercurySettings>({
+        blockTransition: 1,
+        flowSpeed: 1,
+        waveAmp: 1,
+        twist: 0,
+        resolution: 0.8,
+        zoom: 70,
+        lightIntensity: 2,
+        wireframe: false,
+    });
     return (
         <main
             className={css({
@@ -25,11 +48,12 @@ export default function Page() {
                 aria-label="Slowly flowing liquid mercury with silver folds emerging into a cluster of blocks"
             >
                 <color attach="background" args={[MERCURY_BACKGROUND]} />
+                <Stats />
                 <ambientLight color={MERCURY_BACKGROUND} intensity={0.5} />
                 <directionalLight
                     position={[-5, 7, 3]}
                     color="#fff8ed"
-                    intensity={2}
+                    intensity={settings.lightIntensity}
                     castShadow
                     shadow-mapSize={[1024, 1024]}
                     shadow-camera-left={-9}
@@ -42,9 +66,23 @@ export default function Page() {
                 />
                 <Suspense fallback={null}>
                     <MercuryEnvironment />
-                    <MercuryFlow blockTransition={1} />
+                    <MercuryFlow
+                        blockTransition={settings.blockTransition}
+                        flowSpeed={settings.flowSpeed}
+                        waveAmp={settings.waveAmp}
+                        twist={settings.twist}
+                        resolution={settings.resolution}
+                        wireframe={settings.wireframe}
+                    />
                 </Suspense>
+                <CameraZoom zoom={settings.zoom} />
             </Canvas>
+            {import.meta.env.DEV && (
+                <MercuryDevControls
+                    settings={settings}
+                    onChange={setSettings}
+                />
+            )}
         </main>
     );
 }

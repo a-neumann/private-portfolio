@@ -1,5 +1,5 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef } from "react";
 import { DoubleSide } from "three";
 import createMercuryGeometry from "./createMercuryGeometry";
 import createMercuryVolume from "./createMercuryVolume";
@@ -15,15 +15,33 @@ import {
 
 export default function MercuryFlow({
     blockTransition = 1,
+    flowSpeed = 1,
+    waveAmp = 1,
+    twist = 0,
+    resolution = 1,
+    wireframe = false,
 }: {
     blockTransition?: number;
+    flowSpeed?: number;
+    waveAmp?: number;
+    twist?: number;
+    resolution?: number;
+    wireframe?: boolean;
 }) {
     const volume = useMemo(() => createMercuryVolume(), []);
-    const geometry = useMemo(() => createMercuryGeometry(volume), [volume]);
+    // Rebuilding the mesh is the expensive part of a slider drag, so React
+    // defers these values and keeps the controls responsive meanwhile.
+    const deferredTwist = useDeferredValue(twist);
+    const deferredResolution = useDeferredValue(resolution);
+    const geometry = useMemo(() => {
+        volume.params.twist = deferredTwist;
+        return createMercuryGeometry(volume, deferredResolution);
+    }, [volume, deferredTwist, deferredResolution]);
     // Compiled materials retain these uniform objects. Refs preserve their
     // identity across Fast Refresh and prop changes, unlike memoized values.
     const time = useRef({ value: 0 }).current;
     const transition = useRef({ value: blockTransition }).current;
+    const wave = useRef({ value: waveAmp }).current;
     const reducedMotion = useRef(false);
     const { viewport } = useThree();
     const portrait = viewport.width < viewport.height * 0.8;
@@ -47,8 +65,10 @@ export default function MercuryFlow({
 
     useFrame((_, delta) => {
         transition.value = blockTransition;
+        wave.value = waveAmp;
         // Account for normal slow frames; only limit long suspension jumps.
-        if (!reducedMotion.current) time.value += Math.min(delta, 0.25);
+        if (!reducedMotion.current)
+            time.value += Math.min(delta, 0.25) * flowSpeed;
     });
 
     return (
@@ -60,9 +80,11 @@ export default function MercuryFlow({
                     roughness={0.095}
                     envMapIntensity={1.7}
                     side={DoubleSide}
+                    wireframe={wireframe}
                     onBeforeCompile={(shader) => {
                         shader.uniforms.uTime = time;
                         shader.uniforms.uBlocks = transition;
+                        shader.uniforms.uWave = wave;
                         shader.vertexShader =
                             mercurySurfaceVertexShader + shader.vertexShader;
                         shader.vertexShader = shader.vertexShader
@@ -96,6 +118,9 @@ export default function MercuryFlow({
                     volume={volume}
                     time={time}
                     transition={transition}
+                    wave={wave}
+                    twist={deferredTwist}
+                    wireframe={wireframe}
                 />
             )}
         </group>

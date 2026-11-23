@@ -20,11 +20,26 @@ type Props = {
     volume: MercuryVolume;
     time: IUniform<number>;
     transition: IUniform<number>;
+    wave: IUniform<number>;
+    twist: number;
+    wireframe: boolean;
 };
 
-export default function MercuryBlocks({ volume, time, transition }: Props) {
+export default function MercuryBlocks({
+    volume,
+    time,
+    transition,
+    wave,
+    twist,
+    wireframe,
+}: Props) {
     const mesh = useRef<InstancedMesh>(null);
-    const blocks = useMemo(() => createMercuryBlocks(volume), [volume]);
+    const blocks = useMemo(
+        () => createMercuryBlocks(volume),
+        // The volume's twist parameter is written by MercuryFlow before this
+        // renders, so the occupancy must be recomputed when twist changes.
+        [volume, twist],
+    );
     const flowPositions = useMemo(
         () =>
             new InstancedBufferAttribute(
@@ -57,6 +72,7 @@ export default function MercuryBlocks({ volume, time, transition }: Props) {
     ) {
         shader.uniforms.uTime = time;
         shader.uniforms.uBlocks = transition;
+        shader.uniforms.uWave = wave;
         shader.vertexShader = mercuryBlockVertexShader + shader.vertexShader;
         shader.vertexShader = shader.vertexShader.replace(
             "#include <begin_vertex>",
@@ -89,6 +105,7 @@ export default function MercuryBlocks({ volume, time, transition }: Props) {
                 metalness={0.45}
                 roughness={0.42}
                 envMapIntensity={0.9}
+                wireframe={wireframe}
                 onBeforeCompile={(shader) => {
                     configureVertexShader(shader);
                     shader.fragmentShader =
