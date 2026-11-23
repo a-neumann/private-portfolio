@@ -3,7 +3,8 @@ import { useEffect, useRef } from "react";
 import { css } from "../../styled-system/css";
 
 export type MercurySettings = {
-    blockTransition: number;
+    blockDensity: number;
+    blockLife: number;
     flowSpeed: number;
     waveAmp: number;
     twist: number;
@@ -32,7 +33,8 @@ export default function MercuryDevControls({
         if (!container.current) return;
         const gui = new GUI({ container: container.current, title: "Mercury" });
         const sync = () => onChangeRef.current({ ...params });
-        gui.add(params, "blockTransition", 0, 1, 0.01).onChange(sync);
+        gui.add(params, "blockDensity", 0, 1, 0.01).onChange(sync);
+        gui.add(params, "blockLife", 0.5, 5, 0.1).onChange(sync);
         gui.add(params, "flowSpeed", 0, 10, 0.05).onChange(sync);
         gui.add(params, "waveAmp", 0, 2, 0.05).onChange(sync);
         gui.add(params, "twist", -1, 1, 0.01).onChange(sync);

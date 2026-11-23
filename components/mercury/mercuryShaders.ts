@@ -9,8 +9,10 @@ const { alongStart, alongEnd, side, height } = MERCURY_TRANSITION_BOUNDS;
 
 export const mercurySharedShader = /* glsl */ `
     uniform float uTime;
+    uniform float uBlockTime;
     uniform float uBlocks;
     uniform float uWave;
+    uniform float uBlockLife;
 
     vec3 deformMercury(vec3 point, float u) {
         float envelope = sin(clamp(u, 0.0, 1.0) * 3.14159265);
@@ -36,6 +38,33 @@ export const mercurySharedShader = /* glsl */ `
         vec3 cell = floor(point / ${MERCURY_BLOCK_SIZE.toFixed(2)});
         float noise = fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
         return mix(0.18, 0.78, noise);
+    }
+
+    // Eternal per-block lifecycle: appear for uBlockLife seconds, a seeded
+    // dwell at full size, a vanish of the same length that reverses the
+    // appear, then a seeded gap before the next cycle. Runs on its own
+    // clock (uBlockTime) so flowSpeed never scales the animation length.
+    // uBlocks gates the share of blocks that participate (density).
+    float blockLifecycle(vec3 anchor) {
+        vec3 cell = floor(anchor / ${MERCURY_BLOCK_SIZE.toFixed(2)});
+        float phaseSeed = fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+        float periodSeed = fract(sin(dot(cell, vec3(269.5, 183.3, 421.1))) * 24634.6345);
+        float densitySeed = fract(sin(dot(cell, vec3(91.7, 241.3, 63.9))) * 17346.327);
+        if (densitySeed > uBlocks) return 0.0;
+        float life = max(0.1, uBlockLife);
+        float dwell = 0.5 + periodSeed * 2.5;
+        float hidden = 0.5 + phaseSeed * 2.5;
+        float period = 2.0 * life + dwell + hidden;
+        float t = mod(uBlockTime + phaseSeed * period, period);
+        float emergence = 0.0;
+        if (t < life) {
+            emergence = t / life;
+        } else if (t < life + dwell) {
+            emergence = 1.0;
+        } else if (t < 2.0 * life + dwell) {
+            emergence = 1.0 - (t - life - dwell) / life;
+        }
+        return smoothstep(0.0, 1.0, emergence);
     }
 
     float mercuryFade(float u) {
@@ -87,16 +116,14 @@ export const mercuryFadeShader = /* glsl */ `
 
 export const mercuryBlockVertexShader = /* glsl */ `
     attribute float flowPosition;
-    varying float vBlockPhase;
     ${mercurySharedShader}
 `;
 
 export const mercuryBlockPositionShader = /* glsl */ `
     vec3 anchor = instanceMatrix[3].xyz;
-    float phase = mercuryTransition(anchor, flowPosition);
-    float threshold = mercuryCellThreshold(anchor);
-    float emergence = smoothstep(max(0.02, threshold - 0.24), threshold - 0.02, phase);
-    vBlockPhase = emergence;
+    float emergence = blockLifecycle(anchor);
+    // The boxes stay axis-aligned; the deform offset below stays in
+    // volume space because the instance matrices are translation-only.
     vec3 transformed = position * emergence * 0.985
         + deformMercury(anchor, flowPosition) - anchor;
 `;

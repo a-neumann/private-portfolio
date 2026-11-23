@@ -7,7 +7,7 @@ export default function MercuryEnvironment() {
         <Environment
             files="/environments/studio_small_03_2k.hdr"
             environmentRotation={[0, 0.8, 0]}
-            resolution={512}
+            resolution={1024}
             frames={1}
         >
             {/* CC0 studio by Greg Zaal: https://polyhaven.com/a/studio_small_03 */}
@@ -48,6 +48,28 @@ export default function MercuryEnvironment() {
                 scale={[1, 9]}
                 color="#fffaf0"
                 intensity={4}
+            />
+            {/* The blocks' front faces mirror toward world azimuth -19 deg,
+                elevation -10 deg (otherwise the dark studio floor), and the
+                env map is spun by environmentRotation's +0.8 rad, so that
+                corridor sits at azimuth -65 deg in lightformer space. One
+                wide panel there saturates every face to flat white; two
+                narrow bands with a dark gap straddling the corridor make
+                each face reflect bright-dark-bright stripes, which is what
+                sells the mirror read on axis-aligned cubes. */}
+            <Lightformer
+                position={[-7.0, -1.4, 2.3]}
+                target={[0, 0, 0]}
+                scale={[1.2, 2.5]}
+                color="#fffaf0"
+                intensity={3.5}
+            />
+            <Lightformer
+                position={[-6.3, -1.4, 3.9]}
+                target={[0, 0, 0]}
+                scale={[1.2, 2.5]}
+                color="#fffaf0"
+                intensity={3.5}
             />
             <Lightformer
                 position={[-1, 1, 5]}

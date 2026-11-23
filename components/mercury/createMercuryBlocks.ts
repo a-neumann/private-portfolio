@@ -19,7 +19,7 @@ export default function createMercuryBlocks(
     >();
     const position = new Vector3();
     // Sample the interior, not just its skin, so the exposed cluster remains solid.
-    for (let ring = 110; ring <= 192; ring++) {
+    for (let ring = 110; ring <= 198; ring++) {
         const u = ring / 200;
         for (let column = 0; column <= 64; column++) {
             const across = column / 32 - 1;

@@ -21,7 +21,8 @@ function CameraZoom({ zoom }: { zoom: number }) {
 
 export default function Page() {
     const [settings, setSettings] = useState<MercurySettings>({
-        blockTransition: 1,
+        blockDensity: 0.2,
+        blockLife: 2,
         flowSpeed: 1,
         waveAmp: 1,
         twist: 0,
@@ -67,7 +68,8 @@ export default function Page() {
                 <Suspense fallback={null}>
                     <MercuryEnvironment />
                     <MercuryFlow
-                        blockTransition={settings.blockTransition}
+                        blockDensity={settings.blockDensity}
+                        blockLife={settings.blockLife}
                         flowSpeed={settings.flowSpeed}
                         waveAmp={settings.waveAmp}
                         twist={settings.twist}

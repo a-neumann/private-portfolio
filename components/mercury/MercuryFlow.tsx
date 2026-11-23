@@ -14,14 +14,16 @@ import {
 } from "./mercuryShaders";
 
 export default function MercuryFlow({
-    blockTransition = 1,
+    blockDensity = 0.2,
+    blockLife = 2,
     flowSpeed = 1,
     waveAmp = 1,
     twist = 0,
     resolution = 1,
     wireframe = false,
 }: {
-    blockTransition?: number;
+    blockDensity?: number;
+    blockLife?: number;
     flowSpeed?: number;
     waveAmp?: number;
     twist?: number;
@@ -40,7 +42,10 @@ export default function MercuryFlow({
     // Compiled materials retain these uniform objects. Refs preserve their
     // identity across Fast Refresh and prop changes, unlike memoized values.
     const time = useRef({ value: 0 }).current;
-    const transition = useRef({ value: blockTransition }).current;
+    // The block lifecycle runs on real seconds, independent of flowSpeed.
+    const blockTime = useRef({ value: 0 }).current;
+    const density = useRef({ value: blockDensity }).current;
+    const blockLifeUniform = useRef({ value: blockLife }).current;
     const wave = useRef({ value: waveAmp }).current;
     const reducedMotion = useRef(false);
     const { viewport } = useThree();
@@ -64,11 +69,15 @@ export default function MercuryFlow({
     useEffect(() => () => geometry.dispose(), [geometry]);
 
     useFrame((_, delta) => {
-        transition.value = blockTransition;
+        density.value = blockDensity;
+        blockLifeUniform.value = blockLife;
         wave.value = waveAmp;
         // Account for normal slow frames; only limit long suspension jumps.
-        if (!reducedMotion.current)
-            time.value += Math.min(delta, 0.25) * flowSpeed;
+        if (!reducedMotion.current) {
+            const frame = Math.min(delta, 0.25);
+            time.value += frame * flowSpeed;
+            blockTime.value += frame;
+        }
     });
 
     return (
@@ -83,8 +92,10 @@ export default function MercuryFlow({
                     wireframe={wireframe}
                     onBeforeCompile={(shader) => {
                         shader.uniforms.uTime = time;
-                        shader.uniforms.uBlocks = transition;
+                        shader.uniforms.uBlockTime = blockTime;
+                        shader.uniforms.uBlocks = density;
                         shader.uniforms.uWave = wave;
+                        shader.uniforms.uBlockLife = blockLifeUniform;
                         shader.vertexShader =
                             mercurySurfaceVertexShader + shader.vertexShader;
                         shader.vertexShader = shader.vertexShader
@@ -110,15 +121,17 @@ export default function MercuryFlow({
                                 mercuryFadeShader,
                             );
                     }}
-                    customProgramCacheKey={() => "mercury-surface-v2"}
+                    customProgramCacheKey={() => "mercury-surface-v6"}
                 />
             </mesh>
-            {blockTransition > 0 && (
+            {blockDensity > 0 && (
                 <MercuryBlocks
                     volume={volume}
                     time={time}
-                    transition={transition}
+                    blockTime={blockTime}
+                    density={density}
                     wave={wave}
+                    blockLife={blockLifeUniform}
                     twist={deferredTwist}
                     wireframe={wireframe}
                 />

@@ -79,5 +79,8 @@ test("blocks occupy unique cells within the shared transition region", () => {
         assert(mercuryTransition(block.position, block.flowPosition) > 0.02);
     }
     assert.equal(mercuryTransition(new Vector3(-5, -3, 0), 0.3), 0);
-    assert.equal(mercuryTransition(new Vector3(7, 5, 0), 0.98), 0);
+    assert.equal(mercuryTransition(new Vector3(7.8, 5.85, 0), 1), 0);
+    // The upper curl near the far top-right tip participates, so blocks
+    // run all the way to the head of the flow.
+    assert(mercuryTransition(new Vector3(6.4, 4.8, 0), 0.94) > 0.02);
 });
