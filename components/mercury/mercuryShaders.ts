@@ -281,3 +281,24 @@ export function patchMercuryBlockFadeShader(shader: MercuryShader) {
                 "roughnessFactor = mix(1.0, roughnessFactor, vBlockFade);",
         );
 }
+
+// The graphic shadow uses the same deformation, but only needs silhouette
+// coverage. It deliberately ignores block holes so the blurred field is calm.
+export const mercuryShadowVertexShader = /* glsl */ `
+    attribute float flowPosition;
+    varying float vFlowPosition;
+    ${mercurySharedShader}
+    void main() {
+        vFlowPosition = flowPosition;
+        gl_Position = projectionMatrix * modelViewMatrix
+            * vec4(deformMercury(position, flowPosition), 1.0);
+    }
+`;
+
+export const mercuryShadowFragmentShader = /* glsl */ `
+    varying float vFlowPosition;
+    ${mercurySharedShader}
+    void main() {
+        gl_FragColor = vec4(vec3(mercuryFade(vFlowPosition)), 1.0);
+    }
+`;

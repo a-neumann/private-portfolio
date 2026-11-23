@@ -71,6 +71,10 @@ export default function Page() {
                         twist={settings.twist}
                         resolution={settings.resolution}
                         wireframe={settings.wireframe}
+                        shadowOpacity={settings.shadowOpacity}
+                        shadowSoftness={settings.shadowSoftness}
+                        shadowSpacing={settings.shadowSpacing}
+                        shadowOffset={settings.shadowOffset}
                     />
                 </Suspense>
                 <CameraZoom zoom={settings.zoom} />

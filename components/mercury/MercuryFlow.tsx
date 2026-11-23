@@ -1,6 +1,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useDeferredValue, useEffect, useMemo, useRef } from "react";
-import { DoubleSide, Group, Vector3 } from "three";
+import { DoubleSide, Group, Vector3, type Mesh } from "three";
 import createMercuryGeometry from "./createMercuryGeometry";
 import createMercuryUniforms from "./createMercuryUniforms";
 import createMercuryVolume, {
@@ -9,6 +9,7 @@ import createMercuryVolume, {
     type MercurySectionSettings,
 } from "./createMercuryVolume";
 import MercuryBlocks from "./MercuryBlocks";
+import MercuryShadow from "./MercuryShadow";
 import {
     applyMercuryUniforms,
     patchMercurySurfaceShader,
@@ -36,6 +37,10 @@ export default function MercuryFlow({
     twist = 0,
     resolution = 1,
     wireframe = false,
+    shadowOpacity = 0.8,
+    shadowSoftness = 22,
+    shadowSpacing = 5,
+    shadowOffset = 28,
 }: {
     sections: MercurySectionSettings;
     blockDensity?: number;
@@ -52,6 +57,10 @@ export default function MercuryFlow({
     twist?: number;
     resolution?: number;
     wireframe?: boolean;
+    shadowOpacity?: number;
+    shadowSoftness?: number;
+    shadowSpacing?: number;
+    shadowOffset?: number;
 }) {
     const volume = useMemo(() => createMercuryVolume(), []);
     // The section controls arrive inside the shared settings object, whose
@@ -84,6 +93,7 @@ export default function MercuryFlow({
     );
 
     const group = useRef<Group>(null);
+    const surface = useRef<Mesh>(null);
     const reducedMotion = useReducedMotion();
     useMercuryTouch({ volume, group, uniforms, wobble: pullWobble });
 
@@ -115,7 +125,21 @@ export default function MercuryFlow({
             scale={scale}
             rotation={[0.1, -0.16, portrait ? 0.55 : 0]}
         >
-            <mesh geometry={geometry} frustumCulled={false} receiveShadow>
+            <MercuryShadow
+                source={surface}
+                geometry={geometry}
+                uniforms={uniforms}
+                opacity={shadowOpacity}
+                softness={shadowSoftness}
+                spacing={shadowSpacing}
+                offset={shadowOffset}
+            />
+            <mesh
+                ref={surface}
+                geometry={geometry}
+                frustumCulled={false}
+                receiveShadow
+            >
                 <meshStandardMaterial
                     color="#fff9ed"
                     metalness={1}

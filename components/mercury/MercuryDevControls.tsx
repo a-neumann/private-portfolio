@@ -22,6 +22,10 @@ export type MercurySettings = {
     zoom: number;
     lightIntensity: number;
     wireframe: boolean;
+    shadowOpacity: number;
+    shadowSoftness: number;
+    shadowSpacing: number;
+    shadowOffset: number;
 } & MercurySectionSettings;
 
 // The panel owns the ranges, so it owns the starting values too: a slider and
@@ -41,6 +45,10 @@ export const defaultMercurySettings = (): MercurySettings => ({
     zoom: 70,
     lightIntensity: 2,
     wireframe: false,
+    shadowOpacity: 0.75,
+    shadowSoftness: 40,
+    shadowSpacing: 4.5,
+    shadowOffset: 45,
     ...defaultSectionSettings(),
 });
 
@@ -79,6 +87,12 @@ export default function MercuryDevControls({
         gui.add(params, "zoom", 30, 140, 1).onChange(sync);
         gui.add(params, "lightIntensity", 0, 5, 0.1).onChange(sync);
         gui.add(params, "wireframe").onChange(sync);
+        const shadow = gui.addFolder("Dot shadow");
+        shadow.add(params, "shadowOpacity", 0, 1, 0.01).onChange(sync);
+        shadow.add(params, "shadowSoftness", 4, 60, 1).onChange(sync);
+        shadow.add(params, "shadowSpacing", 3, 10, 0.25).onChange(sync);
+        shadow.add(params, "shadowOffset", 0, 90, 1).onChange(sync);
+        shadow.close();
         // Touch response. Wobble is how long the ribbon rings after being let
         // go; radius is how wide a region of it a grab owns; stretch is how far
         // that region runs ahead of and behind the cursor, which is what makes
