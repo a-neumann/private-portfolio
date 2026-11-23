@@ -1,0 +1,37 @@
+{
+    "name": ".",
+    "scripts": {
+        "format": "biome format --write .",
+        "format:check": "biome format .",
+        "prepare": "panda codegen",
+        "dev": "vike dev",
+        "build": "vike build",
+        "preview": "vike build && vike preview"
+    },
+    "dependencies": {
+        "@react-three/drei": "^10.7.9",
+        "@react-three/fiber": "^9.8.2",
+        "@react-three/postprocessing": "^3.2.2",
+        "postprocessing": "^6.39.6",
+        "radix-ui": "^1.8.1",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "three": "^0.187.0",
+        "vike": "^0.4.270",
+        "vike-react": "^0.6.32"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.6.8",
+        "@pandacss/dev": "^2.5.0",
+        "@pandacss/preset-base": "^2.5.0",
+        "@pandacss/preset-panda": "^2.5.0",
+        "@pandacss/vite": "^2.5.0",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
+        "@types/three": "^0.187.0",
+        "@vitejs/plugin-react": "^6.3.0",
+        "typescript": "^6.0.3",
+        "vite": "^8.3.8"
+    },
+    "type": "module"
+}

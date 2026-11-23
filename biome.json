@@ -1,0 +1,31 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+    "vcs": {
+        "enabled": true,
+        "clientKind": "git",
+        "useIgnoreFile": true
+    },
+    "files": {
+        "includes": [
+            "**",
+            "!!**/.agents",
+            "!!**/.codex",
+            "!!**/styled-system",
+            "!!**/dist",
+            "!!**/.playwright-mcp"
+        ]
+    },
+    "formatter": {
+        "enabled": true,
+        "indentStyle": "space",
+        "indentWidth": 4
+    },
+    "javascript": {
+        "formatter": {
+            "quoteStyle": "double",
+            "jsxQuoteStyle": "double"
+        }
+    },
+    "linter": { "enabled": false },
+    "assist": { "enabled": false }
+}
