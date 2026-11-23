@@ -3,11 +3,10 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useState } from "react";
 import { ACESFilmicToneMapping } from "three";
 import MercuryDevControls, {
-    type MercurySettings,
+    defaultMercurySettings,
 } from "../../components/mercury/MercuryDevControls";
 import MercuryEnvironment from "../../components/mercury/MercuryEnvironment";
 import MercuryFlow from "../../components/mercury/MercuryFlow";
-import { defaultSectionSettings } from "../../components/mercury/createMercuryVolume";
 import { MERCURY_BACKGROUND } from "../../components/mercury/mercuryShaders";
 import { css } from "../../styled-system/css";
 
@@ -21,23 +20,7 @@ function CameraZoom({ zoom }: { zoom: number }) {
 }
 
 export default function Page() {
-    const [settings, setSettings] = useState<MercurySettings>({
-        blockDensity: 0.12,
-        blockLife: 2,
-        flowSpeed: 2.5,
-        waveAmp: 1.4,
-        pullWobble: 0.3,
-        pullRadius: 5,
-        pullStretch: 1,
-        pointerResetSpeed: 0.35,
-        blockBevel: 0.05,
-        twist: 0.25,
-        resolution: 0.6,
-        zoom: 70,
-        lightIntensity: 2,
-        wireframe: false,
-        ...defaultSectionSettings(),
-    });
+    const [settings, setSettings] = useState(defaultMercurySettings);
     return (
         <main
             className={css({

@@ -2,6 +2,7 @@ import GUI from "lil-gui";
 import { useEffect, useRef } from "react";
 import { css } from "../../styled-system/css";
 import {
+    defaultSectionSettings,
     mercurySections,
     type MercurySectionSettings,
 } from "./createMercuryVolume";
@@ -22,6 +23,26 @@ export type MercurySettings = {
     lightIntensity: number;
     wireframe: boolean;
 } & MercurySectionSettings;
+
+// The panel owns the ranges, so it owns the starting values too: a slider and
+// its default can never disagree by being maintained in two files.
+export const defaultMercurySettings = (): MercurySettings => ({
+    blockDensity: 0.12,
+    blockLife: 2,
+    flowSpeed: 2.5,
+    waveAmp: 1.4,
+    pullWobble: 0.3,
+    pullRadius: 5,
+    pullStretch: 1,
+    pointerResetSpeed: 0.35,
+    blockBevel: 0.05,
+    twist: 0.25,
+    resolution: 0.6,
+    zoom: 70,
+    lightIntensity: 2,
+    wireframe: false,
+    ...defaultSectionSettings(),
+});
 
 // Development-only lil-gui panel. The GUI owns a mutable copy of the
 // settings and pushes it back through onChange, so React stays the single

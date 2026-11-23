@@ -1,7 +1,20 @@
+import { type MeshStandardMaterial } from "three";
+import type { MercuryUniforms } from "./createMercuryUniforms";
+
 export const MERCURY_BACKGROUND = "#d2ccc1";
 export const MERCURY_BLOCK_SIZE = 0.32;
 
-export const mercurySharedShader = /* glsl */ `
+// The scene background belongs inside the shaders too: the ribbon fades into it
+// at both ends of the flow, and departing blocks dull toward it rather than
+// vanishing. Deriving the literal from the same hex the page paints with keeps
+// the two from ever disagreeing.
+const mercuryBackgroundColor = `vec3(${[1, 3, 5]
+    .map((offset) =>
+        Number.parseInt(MERCURY_BACKGROUND.slice(offset, offset + 2), 16),
+    )
+    .join(", ")}) / 255.0`;
+
+const mercurySharedShader = /* glsl */ `
     uniform float uTime;
     uniform float uBlockTime;
     uniform float uBlocks;
@@ -114,7 +127,7 @@ export const mercurySharedShader = /* glsl */ `
     }
 `;
 
-export const mercurySurfaceVertexShader = /* glsl */ `
+const mercurySurfaceVertexShader = /* glsl */ `
     attribute float flowPosition;
     attribute vec3 flowTangent;
     attribute vec3 flowBitangent;
@@ -123,7 +136,7 @@ export const mercurySurfaceVertexShader = /* glsl */ `
     ${mercurySharedShader}
 `;
 
-export const mercurySurfaceNormalShader = /* glsl */ `
+const mercurySurfaceNormalShader = /* glsl */ `
     float stepSize = 0.0001;
     vec3 along = deformMercury(position + flowTangent * stepSize, flowPosition + stepSize)
         - deformMercury(position - flowTangent * stepSize, flowPosition - stepSize);
@@ -132,37 +145,37 @@ export const mercurySurfaceNormalShader = /* glsl */ `
     vec3 objectNormal = normalize(cross(across, along));
 `;
 
-export const mercurySurfacePositionShader = /* glsl */ `
+const mercurySurfacePositionShader = /* glsl */ `
     vRestPosition = position;
     vFlowPosition = flowPosition;
     vec3 transformed = deformMercury(position, flowPosition);
 `;
 
-export const mercurySurfaceFragmentShader = /* glsl */ `
+const mercurySurfaceFragmentShader = /* glsl */ `
     varying float vFlowPosition;
     varying vec3 vRestPosition;
     ${mercurySharedShader}
 `;
 
-export const mercurySurfaceClipShader = /* glsl */ `
+const mercurySurfaceClipShader = /* glsl */ `
     float transition = uBlocks * pointerGate(vRestPosition);
     if (transition > mercuryCellThreshold(vRestPosition)) discard;
 `;
 
-export const mercuryFadeShader = /* glsl */ `
+const mercuryFadeShader = /* glsl */ `
     #include <dithering_fragment>
-    vec3 backgroundColor = vec3(210.0, 204.0, 193.0) / 255.0;
-    gl_FragColor.rgb = mix(backgroundColor, gl_FragColor.rgb, mercuryFade(vFlowPosition));
+    vec3 mercuryBackgroundColor = ${mercuryBackgroundColor};
+    gl_FragColor.rgb = mix(mercuryBackgroundColor, gl_FragColor.rgb, mercuryFade(vFlowPosition));
 `;
 
-export const mercuryBlockVertexShader = /* glsl */ `
+const mercuryBlockVertexShader = /* glsl */ `
     attribute float flowPosition;
     attribute vec3 blockDrift;
     varying float vBlockFade;
     ${mercurySharedShader}
 `;
 
-export const mercuryBlockPositionShader = /* glsl */ `
+const mercuryBlockPositionShader = /* glsl */ `
     vec3 anchor = instanceMatrix[3].xyz;
     float departing;
     float emergence = blockLifecycle(anchor, departing);
@@ -187,7 +200,84 @@ export const mercuryBlockPositionShader = /* glsl */ `
 // Fragment-side companion: as a block leaves (vBlockFade -> 0) it loses its
 // metalness and sharp reflections and takes on the scene background color,
 // ending as a dull matte cube that nearly disappears into the backdrop.
-export const mercuryBlockFadeShader = /* glsl */ `
+const mercuryBlockFadeShader = /* glsl */ `
     varying float vBlockFade;
-    const vec3 mercuryBlockBackgroundColor = vec3(210.0, 204.0, 193.0) / 255.0;
+    const vec3 mercuryBackgroundColor = ${mercuryBackgroundColor};
 `;
+
+/** The shader object a material hands to `onBeforeCompile`. */
+export type MercuryShader = Parameters<
+    MeshStandardMaterial["onBeforeCompile"]
+>[0];
+
+/**
+ * Hand the shared uniform objects to a material being compiled. Every mercury
+ * material takes this, so a uniform cannot end up wired into the visible
+ * material and forgotten in the depth one.
+ */
+export function applyMercuryUniforms(
+    shader: MercuryShader,
+    uniforms: MercuryUniforms,
+) {
+    for (const [name, uniform] of Object.entries(uniforms))
+        shader.uniforms[name] = uniform;
+}
+
+/**
+ * Compile a standard material into the flowing ribbon: the deform drives both
+ * the position and the analytic normals, the block field punches holes through
+ * the surface, and both ends of the flow fade into the background.
+ */
+export function patchMercurySurfaceShader(shader: MercuryShader) {
+    shader.vertexShader = mercurySurfaceVertexShader + shader.vertexShader;
+    shader.vertexShader = shader.vertexShader
+        .replace("#include <beginnormal_vertex>", mercurySurfaceNormalShader)
+        .replace("#include <begin_vertex>", mercurySurfacePositionShader);
+    shader.fragmentShader =
+        mercurySurfaceFragmentShader + shader.fragmentShader;
+    shader.fragmentShader = shader.fragmentShader
+        .replace(
+            "#include <clipping_planes_fragment>",
+            "#include <clipping_planes_fragment>\n" + mercurySurfaceClipShader,
+        )
+        .replace("#include <dithering_fragment>", mercuryFadeShader);
+}
+
+/**
+ * Compile a standard material into the block field. The depth material needs
+ * only this: a shard that is fading still casts the shadow of its current
+ * position, it just stops reading as metal.
+ */
+export function patchMercuryBlockShader(shader: MercuryShader) {
+    shader.vertexShader = mercuryBlockVertexShader + shader.vertexShader;
+    shader.vertexShader = shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        mercuryBlockPositionShader,
+    );
+}
+
+/**
+ * As above, plus the exit: a departing block loses its metalness and sharp
+ * reflections and takes on the background color, ending as a dull matte cube
+ * that nearly disappears into it.
+ */
+export function patchMercuryBlockFadeShader(shader: MercuryShader) {
+    patchMercuryBlockShader(shader);
+    shader.fragmentShader = mercuryBlockFadeShader + shader.fragmentShader;
+    shader.fragmentShader = shader.fragmentShader
+        .replace(
+            "#include <color_fragment>",
+            "#include <color_fragment>\n" +
+                "diffuseColor.rgb = mix(mercuryBackgroundColor, diffuseColor.rgb, vBlockFade);",
+        )
+        .replace(
+            "#include <metalnessmap_fragment>",
+            "#include <metalnessmap_fragment>\n" +
+                "metalnessFactor *= vBlockFade;",
+        )
+        .replace(
+            "#include <roughnessmap_fragment>",
+            "#include <roughnessmap_fragment>\n" +
+                "roughnessFactor = mix(1.0, roughnessFactor, vBlockFade);",
+        );
+}

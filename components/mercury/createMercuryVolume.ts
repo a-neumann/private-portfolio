@@ -210,19 +210,6 @@ export default function createMercuryVolume() {
     const foldAxis = new Vector3();
     const top = new Vector3();
     const bottom = new Vector3();
-    const twistOffset = new Vector3();
-
-    // Rodrigues rotation of `vector` around the unit `axis`.
-    function rotateAroundAxis(vector: Vector3, axis: Vector3, angle: number) {
-        const cosine = Math.cos(angle);
-        const sine = Math.sin(angle);
-        const along = axis.dot(vector);
-        twistOffset.crossVectors(axis, vector).multiplyScalar(sine);
-        vector
-            .multiplyScalar(cosine)
-            .addScaledVector(axis, along * (1 - cosine))
-            .add(twistOffset);
-    }
 
     function sampleSurface(u: number, angle: number, target: Vector3) {
         u = MathUtils.clamp(u, 0, 1);
@@ -245,8 +232,8 @@ export default function createMercuryVolume() {
             .addScaledVector(depth, Math.cos(roll));
         if (params.twist !== 0) {
             const twistAngle = params.twist * u * Math.PI * 2;
-            rotateAroundAxis(crossAxis, tangent, twistAngle);
-            rotateAroundAxis(foldAxis, tangent, twistAngle);
+            crossAxis.applyAxisAngle(tangent, twistAngle);
+            foldAxis.applyAxisAngle(tangent, twistAngle);
         }
 
         const rim = Math.cos(angle);
