@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
+import { useIntersectionObserver } from "usehooks-ts";
 import { colors } from "./colors.stylex";
 import { sectionStyles } from "./sectionStyles";
 
@@ -6,6 +7,11 @@ export type AbilityGroupData = {
     name: string;
     columns: { heading: string; items: string[] }[];
 };
+
+const typeItem = stylex.keyframes({
+    from: { clipPath: "inset(0 100% 0 0)" },
+    to: { clipPath: "inset(0 0 0 0)" },
+});
 
 const styles = stylex.create({
     columns: {
@@ -40,7 +46,13 @@ const styles = stylex.create({
         },
     },
     itemText: {
+        display: "inline-block",
+        maxWidth: "100%",
         overflowWrap: "anywhere",
+        clipPath: {
+            default: "inset(0 100% 0 0)",
+            "@media (prefers-reduced-motion: reduce)": "inset(0 0 0 0)",
+        },
         backgroundColor: {
             default: "transparent",
             [stylex.when.ancestor(":hover")]: colors.darkRaised,
@@ -51,6 +63,13 @@ const styles = stylex.create({
             [stylex.when.ancestor(":hover")]: colors.accent,
             [stylex.when.ancestor(":focus-within")]: colors.accent,
         },
+    },
+    revealedText: {
+        animationName: {
+            default: typeItem,
+            "@media (prefers-reduced-motion: reduce)": "none",
+        },
+        animationFillMode: "both",
     },
     where: {
         position: "absolute",
@@ -77,42 +96,60 @@ const styles = stylex.create({
     },
 });
 
+function AbilityColumn({
+    column,
+}: {
+    column: AbilityGroupData["columns"][number];
+}) {
+    const { ref, isIntersecting } = useIntersectionObserver({
+        rootMargin: "0px 0px -10% 0px",
+        freezeOnceVisible: true,
+    });
+
+    return (
+        <div ref={ref}>
+            <h4 {...stylex.props(styles.heading)}>## {column.heading}</h4>
+            <ul {...stylex.props(styles.list)}>
+                {column.items.map((item, index) => (
+                    <li
+                        {...stylex.props(styles.item, stylex.defaultMarker())}
+                        key={item}
+                    >
+                        <span
+                            {...stylex.props(
+                                styles.itemText,
+                                isIntersecting && styles.revealedText,
+                            )}
+                            style={{
+                                animationDuration: `${Math.max(280, item.length * 20)}ms`,
+                                animationDelay: `${index * 130}ms`,
+                                animationTimingFunction: `steps(${item.length}, end)`,
+                            }}
+                        >
+                            {item}
+                        </span>
+                        <a
+                            {...stylex.props(styles.where)}
+                            href="#"
+                            onClick={(event) => event.preventDefault()}
+                            aria-label={`Where I've used ${item} — coming soon`}
+                        >
+                            where
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+}
+
 export default function AbilityGroup({ group }: { group: AbilityGroupData }) {
     return (
         <div>
             <h3 {...stylex.props(sectionStyles.sectionBar)}># {group.name}</h3>
             <div {...stylex.props(styles.columns)}>
                 {group.columns.map((column) => (
-                    <div key={column.heading}>
-                        <h4 {...stylex.props(styles.heading)}>
-                            ## {column.heading}
-                        </h4>
-                        <ul {...stylex.props(styles.list)}>
-                            {column.items.map((item) => (
-                                <li
-                                    {...stylex.props(
-                                        styles.item,
-                                        stylex.defaultMarker(),
-                                    )}
-                                    key={item}
-                                >
-                                    <span {...stylex.props(styles.itemText)}>
-                                        {item}
-                                    </span>
-                                    <a
-                                        {...stylex.props(styles.where)}
-                                        href="#"
-                                        onClick={(event) =>
-                                            event.preventDefault()
-                                        }
-                                        aria-label={`Where I've used ${item} — coming soon`}
-                                    >
-                                        where
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+                    <AbilityColumn column={column} key={column.heading} />
                 ))}
             </div>
         </div>
