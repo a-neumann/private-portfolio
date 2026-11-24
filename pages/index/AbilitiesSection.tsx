@@ -8,7 +8,7 @@ const abilities: AbilityGroupData[] = [
         name: "engineering",
         columns: [
             {
-                heading: "daily_basis",
+                heading: "daily basis",
                 items: [
                     "TypeScript + React",
                     "Node or Python backends",
@@ -28,7 +28,7 @@ const abilities: AbilityGroupData[] = [
                 ],
             },
             {
-                heading: "familiar_with",
+                heading: "familiar with",
                 items: [
                     "agentic systems development",
                     "pentesting / hacking",
@@ -43,7 +43,7 @@ const abilities: AbilityGroupData[] = [
         name: "design",
         columns: [
             {
-                heading: "daily_basis",
+                heading: "daily basis",
                 items: [
                     "Product thinking",
                     "Interaction design",
@@ -51,7 +51,7 @@ const abilities: AbilityGroupData[] = [
                 ],
             },
             {
-                heading: "familiar_with",
+                heading: "familiar with",
                 items: ["Visual systems", "Motion and 3D exploration"],
             },
         ],

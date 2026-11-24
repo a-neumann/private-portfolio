@@ -101,9 +101,9 @@ export default function StartSection() {
                 </h1>
                 <p ref={intro} {...stylex.props(styles.intro)}>
                     I'm a product_engineer, fullstack_developer,
-                    digital_alchemist
+                    digital_alchemist.
                     <br {...stylex.props(styles.introBreak)} />
-                    let's build something{" "}
+                    Let's build something{" "}
                     <mark {...stylex.props(styles.mark)}>with intent</mark>
                 </p>
             </div>

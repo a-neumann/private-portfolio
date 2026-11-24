@@ -25,9 +25,10 @@ const styles = stylex.create({
         paddingLeft: { default: 0, "@media (max-width: 700px)": "1.6rem" },
     },
     heading: {
+        fontFamily: "Switzer, sans-serif",
         color: colors.darkTextMuted,
-        fontSize: "0.82rem",
-        fontWeight: 400,
+        fontSize: "0.95rem",
+        fontWeight: 300,
         marginTop: 0,
         marginRight: 0,
         marginBottom: "1.5rem",
@@ -108,7 +109,7 @@ function AbilityColumn({
 
     return (
         <div ref={ref}>
-            <h4 {...stylex.props(styles.heading)}>## {column.heading}</h4>
+            <h4 {...stylex.props(styles.heading)}>{column.heading}</h4>
             <ul {...stylex.props(styles.list)}>
                 {column.items.map((item, index) => (
                     <li
@@ -146,7 +147,7 @@ function AbilityColumn({
 export default function AbilityGroup({ group }: { group: AbilityGroupData }) {
     return (
         <div>
-            <h3 {...stylex.props(sectionStyles.sectionBar)}># {group.name}</h3>
+            <h3 {...stylex.props(sectionStyles.sectionBar)}>{group.name}</h3>
             <div {...stylex.props(styles.columns)}>
                 {group.columns.map((column) => (
                     <AbilityColumn column={column} key={column.heading} />

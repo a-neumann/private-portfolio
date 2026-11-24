@@ -64,7 +64,7 @@ export default function ContactSection() {
                 <ContactForm />
                 <div {...stylex.props(styles.social)}>
                     <h3 {...stylex.props(sectionStyles.sectionBar)}>
-                        # find me on
+                        find me on
                     </h3>
                     <a
                         {...stylex.props(

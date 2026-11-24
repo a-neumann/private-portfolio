@@ -54,13 +54,9 @@ export const sectionStyles = stylex.create({
     },
     sectionBar: {
         margin: 0,
-        paddingTop: "0.25rem",
-        paddingBottom: "0.25rem",
-        paddingLeft: "0.15rem",
-        paddingRight: "0.15rem",
-        color: colors.darkTextSoft,
-        backgroundColor: colors.darkRaised,
-        fontSize: "0.85rem",
-        fontWeight: 400,
+        color: colors.cream,
+        fontFamily: "Switzer, sans-serif",
+        fontSize: "1.25rem",
+        fontWeight: 300,
     },
 });
