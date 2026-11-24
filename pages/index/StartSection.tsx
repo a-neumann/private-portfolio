@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { Suspense, lazy, useRef, useState } from "react";
+import { ClientOnly } from "vike-react/ClientOnly";
 import createMercurySettings from "../../components/main-animation/createMercurySettings";
 import { colors } from "./colors.stylex";
 import MercuryScene from "./MercuryScene";
@@ -80,7 +81,9 @@ export default function StartSection() {
             id="start"
             aria-labelledby="hero-title"
         >
-            <MercuryScene settings={settings} intro={intro} />
+            <ClientOnly>
+                <MercuryScene settings={settings} intro={intro} />
+            </ClientOnly>
             <div {...stylex.props(styles.content)}>
                 <h1 {...stylex.props(styles.heading)} id="hero-title">
                     Hi, my name
@@ -99,11 +102,16 @@ export default function StartSection() {
                 </p>
             </div>
             <SectionNav />
-            <Suspense fallback={null}>
-                {DevControls && (
-                    <DevControls settings={settings} onChange={setSettings} />
-                )}
-            </Suspense>
+            <ClientOnly>
+                <Suspense fallback={null}>
+                    {DevControls && (
+                        <DevControls
+                            settings={settings}
+                            onChange={setSettings}
+                        />
+                    )}
+                </Suspense>
+            </ClientOnly>
         </section>
     );
 }

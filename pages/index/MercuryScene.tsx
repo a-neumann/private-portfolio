@@ -44,7 +44,7 @@ export default function MercuryScene({
         <div {...stylex.props(styles.scene)} aria-hidden="true">
             <Canvas
                 className={stylex.props(styles.canvas).className}
-                shadows
+                shadows="percentage"
                 orthographic
                 camera={{ position: [0, 0, 20], zoom: 70, near: 0.1, far: 100 }}
                 dpr={[1, 2]}

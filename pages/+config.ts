@@ -11,6 +11,7 @@ const config: Config = {
         "Andy is a product engineer and creative developer building digital experiences with intent.",
 
     extends: [vikeReact],
+    prerender: true,
 };
 
 export default config;
