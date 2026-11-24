@@ -1,0 +1,120 @@
+import * as stylex from "@stylexjs/stylex";
+import { colors } from "./colors.stylex";
+import { sectionStyles } from "./sectionStyles";
+
+export type AbilityGroupData = {
+    name: string;
+    columns: { heading: string; items: string[] }[];
+};
+
+const styles = stylex.create({
+    columns: {
+        display: "grid",
+        gridTemplateColumns: {
+            default: "repeat(2, minmax(0, 1fr))",
+            "@media (max-width: 700px)": "1fr",
+        },
+        gap: { default: "5%", "@media (max-width: 700px)": "2.2rem" },
+        paddingTop: "2rem",
+        paddingLeft: { default: 0, "@media (max-width: 700px)": "1.6rem" },
+    },
+    heading: {
+        color: colors.darkTextMuted,
+        fontSize: "0.82rem",
+        fontWeight: 400,
+        marginTop: 0,
+        marginRight: 0,
+        marginBottom: "1.5rem",
+        marginLeft: 0,
+    },
+    list: { listStyle: "none", padding: 0, margin: 0 },
+    item: {
+        position: "relative",
+        width: "fit-content",
+        maxWidth: "100%",
+        minHeight: "1.65em",
+        lineHeight: 1.65,
+        fontSize: {
+            default: "0.82rem",
+            "@media (max-width: 700px)": "0.76rem",
+        },
+    },
+    itemText: {
+        overflowWrap: "anywhere",
+        backgroundColor: {
+            default: "transparent",
+            [stylex.when.ancestor(":hover")]: colors.darkRaised,
+            [stylex.when.ancestor(":focus-within")]: colors.darkRaised,
+        },
+        color: {
+            default: colors.darkText,
+            [stylex.when.ancestor(":hover")]: colors.accent,
+            [stylex.when.ancestor(":focus-within")]: colors.accent,
+        },
+    },
+    where: {
+        position: "absolute",
+        left: 0,
+        top: 0,
+        transform: "translateX(-100%)",
+        paddingRight: "0.6rem",
+        color: colors.accent,
+        backgroundColor: colors.darkHover,
+        fontSize: {
+            default: "0.74rem",
+            "@media (max-width: 700px)": "0.68rem",
+        },
+        opacity: {
+            default: 0,
+            [stylex.when.ancestor(":hover")]: 1,
+            [stylex.when.ancestor(":focus-within")]: 1,
+        },
+        pointerEvents: {
+            default: "none",
+            [stylex.when.ancestor(":hover")]: "auto",
+            [stylex.when.ancestor(":focus-within")]: "auto",
+        },
+    },
+});
+
+export default function AbilityGroup({ group }: { group: AbilityGroupData }) {
+    return (
+        <div>
+            <h3 {...stylex.props(sectionStyles.sectionBar)}># {group.name}</h3>
+            <div {...stylex.props(styles.columns)}>
+                {group.columns.map((column) => (
+                    <div key={column.heading}>
+                        <h4 {...stylex.props(styles.heading)}>
+                            ## {column.heading}
+                        </h4>
+                        <ul {...stylex.props(styles.list)}>
+                            {column.items.map((item) => (
+                                <li
+                                    {...stylex.props(
+                                        styles.item,
+                                        stylex.defaultMarker(),
+                                    )}
+                                    key={item}
+                                >
+                                    <span {...stylex.props(styles.itemText)}>
+                                        {item}
+                                    </span>
+                                    <a
+                                        {...stylex.props(styles.where)}
+                                        href="#"
+                                        onClick={(event) =>
+                                            event.preventDefault()
+                                        }
+                                        aria-label={`Where I've used ${item} — coming soon`}
+                                    >
+                                        where
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}

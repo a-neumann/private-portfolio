@@ -1,71 +1,11 @@
 import GUI from "lil-gui";
 import { useEffect, useRef } from "react";
-import { css } from "../../styled-system/css";
-import {
-    defaultSectionSettings,
-    mercurySections,
-    type MercurySectionSettings,
-} from "./createMercuryVolume";
+import * as stylex from "@stylexjs/stylex";
+import type { MercurySettings } from "./createMercurySettings";
+import { mercurySections } from "./createMercuryVolume";
 
-export type MercurySettings = {
-    blockDensity: number;
-    blockLife: number;
-    flowSpeed: number;
-    waveAmp: number;
-    pullWobble: number;
-    pullRadius: number;
-    pullStretch: number;
-    pointerResetSpeed: number;
-    blockBevel: number;
-    twist: number;
-    resolution: number;
-    zoom: number;
-    lightIntensity: number;
-    wireframe: boolean;
-    shadowOpacity: number;
-    shadowSoftness: number;
-    shadowSpacing: number;
-    shadowOffset: number;
-    codeColumns: number;
-    codeScale: number;
-    codeSpeed: number;
-    codeHold: number;
-    codeFade: number;
-    codeGap: number;
-    dissolveStrength: number;
-    dissolveSize: number;
-} & MercurySectionSettings;
-
-// The panel owns the ranges, so it owns the starting values too: a slider and
-// its default can never disagree by being maintained in two files.
-export const defaultMercurySettings = (): MercurySettings => ({
-    blockDensity: 0.12,
-    blockLife: 2,
-    flowSpeed: 2.5,
-    waveAmp: 1.4,
-    pullWobble: 0.3,
-    pullRadius: 5,
-    pullStretch: 1,
-    pointerResetSpeed: 0.35,
-    blockBevel: 0.05,
-    twist: 0.25,
-    resolution: 0.6,
-    zoom: 70,
-    lightIntensity: 2,
-    wireframe: false,
-    shadowOpacity: 1,
-    shadowSoftness: 40,
-    shadowSpacing: 4.5,
-    shadowOffset: 45,
-    codeColumns: 52,
-    codeScale: 0.7,
-    codeSpeed: 90,
-    codeHold: 1,
-    codeFade: 0.2,
-    codeGap: 4,
-    dissolveStrength: 1,
-    dissolveSize: 6,
-    ...defaultSectionSettings(),
+const styles = stylex.create({
+    container: { position: "fixed", top: "1rem", right: "1rem", zIndex: 1 },
 });
 
 // Development-only lil-gui panel. The GUI owns a mutable copy of the
@@ -147,18 +87,9 @@ export default function MercuryDevControls({
         // Twenty-two more sliders would push the panel off screen, so the
         // section folders start collapsed.
         sections.close();
+        gui.close();
         return () => gui.destroy();
     }, [params]);
 
-    return (
-        <div
-            ref={container}
-            className={css({
-                position: "fixed",
-                top: "1rem",
-                right: "1rem",
-                zIndex: 1,
-            })}
-        />
-    );
+    return <div ref={container} {...stylex.props(styles.container)} />;
 }

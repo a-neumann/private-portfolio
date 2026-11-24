@@ -126,6 +126,8 @@ export const mercurySections: MercurySection[] = [
     },
 ];
 
+// Portrait keeps the authored bends and folds while fitting their path to a
+// tall screen: the foot leaves at the left edge and the tip above the right.
 // The only per-section parameters the settings expose: how thick the
 // cross-section is, and how far it is hollowed into a bowl.
 export type MercurySectionSettings = {
@@ -169,13 +171,19 @@ export type MercuryVolume = ReturnType<typeof createMercuryVolume>;
 export const POINTER_SWEEP_TOP_U = 0.8;
 export const POINTER_SWEEP_BOTTOM_U = 0.08;
 
-export default function createMercuryVolume() {
+export default function createMercuryVolume(portrait = false) {
     // Mutable resting-shape parameters. Consumers write to these and then
     // rebuild the geometry and blocks, which keeps dev-control drags cheap.
     const params = { twist: 0 };
     const samples = new Float32Array(
         mercurySections.flatMap((section) => [
-            ...section.center,
+            ...(portrait
+                ? [
+                      section.center[0] * 0.85 + 1.4,
+                      section.center[1] * 1.55 - 0.8,
+                      section.center[2],
+                  ]
+                : section.center),
             ...section.widths,
             section.roll,
             section.thickness,

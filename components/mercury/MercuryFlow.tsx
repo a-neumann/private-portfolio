@@ -78,7 +78,9 @@ export default function MercuryFlow({
     dissolveStrength?: number;
     dissolveSize?: number;
 }) {
-    const volume = useMemo(() => createMercuryVolume(), []);
+    const { viewport, size, camera } = useThree();
+    const portrait = viewport.width < viewport.height * 0.8;
+    const volume = useMemo(() => createMercuryVolume(portrait), [portrait]);
     // The section controls arrive inside the shared settings object, whose
     // identity changes whenever any unrelated control moves. The rebuild keys on
     // their signature instead, and reads the values from the ref.
@@ -114,15 +116,13 @@ export default function MercuryFlow({
     const reducedMotion = useReducedMotion();
     useMercuryTouch({ volume, group, uniforms, wobble: pullWobble });
 
-    const { viewport, size, camera } = useThree();
-    const portrait = viewport.width < viewport.height * 0.8;
     const scale = portrait
         ? Math.min(viewport.width / 12, viewport.height / 18)
         : Math.min(viewport.width / 18, viewport.height / 12.4);
 
     // Where the code overlay should begin a panel: a point of the resting
     // centerline taken through the group's live transform and the camera, so the
-    // answer follows the layout, the portrait rotation and the zoom without the
+    // answer follows the layout and zoom without the
     // overlay knowing any of them exist. It is installed as a function and called
     // once per panel, so nothing here is projected per frame.
     const projected = useRef(new Vector3());
@@ -167,11 +167,7 @@ export default function MercuryFlow({
     });
 
     return (
-        <group
-            ref={group}
-            scale={scale}
-            rotation={[0.1, -0.16, portrait ? 0.55 : 0]}
-        >
+        <group ref={group} scale={scale} rotation={[0.1, -0.16, 0]}>
             <MercuryShadow
                 source={surface}
                 geometry={geometry}

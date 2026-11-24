@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { css } from "../../styled-system/css";
+import * as stylex from "@stylexjs/stylex";
+import { colors } from "../../pages/index/colors.stylex";
 import createMercuryCodeScript, {
     MAX_BLOCK_LINES,
 } from "./createMercuryCodeScript";
@@ -13,54 +14,55 @@ const CARET = "▍";
 const clamp = (value: number, low: number, high: number) =>
     Math.min(Math.max(value, low), high);
 
-// The line being typed is inverted onto this rather than sitting on black, which
-// is what lets the eye find the caret without a caret large enough to notice.
-const ACCENT = "rgb(198, 255, 66)";
-
 // Small on purpose: the block is meant to be noticed the way a stray process is,
 // not read.
 const BASE_FONT_PX = 7;
 
-const layer = css({
-    position: "fixed",
-    left: 0,
-    top: 0,
-    zIndex: 1,
-    margin: 0,
-    pointerEvents: "none",
-    userSelect: "none",
-    whiteSpace: "pre",
-    overflow: "hidden",
-    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-    fontSize: `${BASE_FONT_PX}px`,
-    lineHeight: 1.45,
-    letterSpacing: "0.01em",
-    opacity: 0,
-    // The same ease carries a panel in and out, which is what makes the exit read
-    // as a fade rather than as a cut.
-    transition: "opacity 240ms linear",
+const styles = stylex.create({
+    layer: {
+        position: "absolute",
+        left: 0,
+        top: 0,
+        zIndex: 1,
+        margin: 0,
+        pointerEvents: "none",
+        userSelect: "none",
+        whiteSpace: "pre",
+        overflow: "hidden",
+        fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        fontSize: `${BASE_FONT_PX}px`,
+        lineHeight: 1.45,
+        letterSpacing: "0.01em",
+        opacity: 0,
+        // The same ease carries a panel in and out, which is what makes the exit read
+        // as a fade rather than as a cut.
+        transition: "opacity 240ms linear",
+    },
+
+    // The background belongs to the line, not the panel: fit-content pulls it in to
+    // the last character typed, and the leading spaces of an indented line are inside
+    // it because white-space is pre.
+    line: {
+        display: "none",
+        width: "fit-content",
+        // A block can carry a deliberate blank line; with no text in it there is no
+        // line box to give it height, so it would collapse and the gap be lost.
+        minHeight: "1.45em",
+        color: colors.white,
+        backgroundColor: colors.ink,
+    },
+    activeLine: {
+        color: colors.ink,
+        backgroundColor: colors.accent,
+    },
 });
 
-// The background belongs to the line, not the panel: fit-content pulls it in to
-// the last character typed, and the leading spaces of an indented line are inside
-// it because white-space is pre.
-const line = css({
-    display: "none",
-    width: "fit-content",
-    // A block can carry a deliberate blank line; with no text in it there is no
-    // line box to give it height, so it would collapse and the gap be lost.
-    minHeight: "1.45em",
-    color: "white",
-    backgroundColor: "#000",
-});
+const restingInkClass = stylex.props(styles.line).className ?? "";
+const activeInkClass =
+    stylex.props(styles.line, styles.activeLine).className ?? "";
 
-/**
- * The resting line is styled by the class; only the inverted active line carries
- * anything inline, so clearing it is a matter of removing the override.
- */
 const ink = (node: HTMLDivElement, active: boolean) => {
-    node.style.backgroundColor = active ? ACCENT : "";
-    node.style.color = active ? "#000" : "";
+    node.className = active ? activeInkClass : restingInkClass;
 };
 
 /**
@@ -74,6 +76,8 @@ export type MercuryCodeAnchor = () => { x: number; y: number } | null;
 type Props = {
     /** Where the flow is; a panel waits for it rather than guessing. */
     anchor?: RefObject<MercuryCodeAnchor | null>;
+    /** Keep mobile panels below this element. */
+    clearAbove?: RefObject<HTMLElement | null>;
     /** Panel width in characters. Longer lines are clipped, as in a terminal. */
     columns?: number;
     /** Text size, as a multiple of ten pixels. */
@@ -106,6 +110,7 @@ type Props = {
  */
 export default function MercuryCodeOverlay({
     anchor,
+    clearAbove,
     columns = 52,
     scale = 1,
     speed = 26,
@@ -144,7 +149,7 @@ export default function MercuryCodeOverlay({
         const applied = { scale: -1, columns: -1, fade: -1 };
         let block: string[] = [];
         let phase = "waiting";
-        let timer = 0.7;
+        let timer = settings.current.gap * (0.5 + Math.random());
         let budget = 0;
         let row = 0;
         let typed = 0;
@@ -162,6 +167,17 @@ export default function MercuryCodeOverlay({
             // The line boxes, which is a hair more than the ink covers.
             const boxTall =
                 rowCount * 1.45 * BASE_FONT_PX * settings.current.scale;
+            const mobile = window.matchMedia("(max-width: 700px)").matches;
+            const minTop = mobile
+                ? Math.max(
+                      window.innerHeight / 3,
+                      (clearAbove?.current?.getBoundingClientRect().bottom ??
+                          0) -
+                          (host.parentElement?.getBoundingClientRect().top ??
+                              0) +
+                          16,
+                  )
+                : edge;
             host.style.left = `${clamp(
                 point.x + (Math.random() - 0.5) * 64,
                 edge,
@@ -169,8 +185,8 @@ export default function MercuryCodeOverlay({
             )}px`;
             host.style.top = `${clamp(
                 point.y + (Math.random() - 0.5) * 44,
-                edge,
-                window.innerHeight - edge - boxTall,
+                minTop,
+                Math.max(minTop, window.innerHeight - edge - boxTall),
             )}px`;
         };
 
@@ -273,14 +289,14 @@ export default function MercuryCodeOverlay({
             frame = requestAnimationFrame(tick);
         });
         return () => cancelAnimationFrame(frame);
-    }, [anchor]);
+    }, [anchor, clearAbove]);
 
     return (
-        <div ref={box} className={layer} aria-hidden>
+        <div ref={box} {...stylex.props(styles.layer)} aria-hidden>
             {/* The longest block's worth of lines; a panel uses fewer and hides the
                 rest, so the black backing is never taller than the text on it. */}
             {Array.from({ length: MAX_BLOCK_LINES }, (_, index) => (
-                <div key={index} data-line className={line} />
+                <div key={index} data-line {...stylex.props(styles.line)} />
             ))}
         </div>
     );

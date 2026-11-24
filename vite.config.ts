@@ -1,8 +1,18 @@
 import vike from "vike/plugin";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import panda from "@pandacss/vite";
+import stylex from "@stylexjs/unplugin";
 
 export default defineConfig({
-    plugins: [panda(), vike(), react()],
+    plugins: [
+        stylex.vite({
+            useCSSLayers: { before: ["base"], prefix: "stylex" },
+            unstable_moduleResolution: {
+                type: "commonJS",
+                rootDir: import.meta.dirname,
+            },
+        }),
+        vike(),
+        react(),
+    ],
 });

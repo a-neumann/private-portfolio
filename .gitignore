@@ -43,7 +43,6 @@ build/Release
 
 # Dependency directories
 node_modules/
-styled-system/
 jspm_packages/
 
 # Snowpack dependency directory (https://snowpack.dev/)
@@ -155,8 +154,5 @@ dist
 # aws-cdk
 .cdk.staging
 cdk.out
-
-# Panda
-styled-system
 
 .playwright-mcp
