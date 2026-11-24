@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
+import { useIntersectionObserver } from "usehooks-ts";
 import { colors } from "./colors.stylex";
 import { sectionStyles } from "./sectionStyles";
 import WorkPreview from "./WorkPreview";
@@ -19,6 +20,25 @@ const styles = stylex.create({
         backgroundColor: colors.workCard,
         fontSize: "0.8rem",
         lineHeight: 1.35,
+        clipPath: "inset(0 0 0 0)",
+        transition: "clip-path 680ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "@media (prefers-reduced-motion: reduce)": {
+            transition: "none",
+        },
+    },
+    unrevealed: {
+        clipPath: {
+            default: "inset(0 calc(100% - 37px) calc(100% - 50px) 0)",
+            "@media (prefers-reduced-motion: reduce)": "inset(0 0 0 0)",
+        },
+    },
+    unrevealedLeft: {
+        clipPath: {
+            default: "inset(0 0 calc(100% - 50px) calc(100% - 37px))",
+            "@media (max-width: 700px)":
+                "inset(0 calc(100% - 37px) calc(100% - 50px) 0)",
+            "@media (prefers-reduced-motion: reduce)": "inset(0 0 0 0)",
+        },
     },
     rightCard: { marginTop: { default: 50, "@media (max-width: 700px)": 0 } },
     placeholder: { height: { default: 108, "@media (max-width: 700px)": 70 } },
@@ -83,13 +103,21 @@ export default function WorkCard({
     index: number;
 }) {
     const left = index % 2 === 0;
+    const { ref, isIntersecting } = useIntersectionObserver({
+        rootMargin: "0px 0px -12% 0px",
+        freezeOnceVisible: true,
+    });
+
     return (
         <article
+            ref={ref}
             {...stylex.props(
                 styles.card,
                 !left && styles.rightCard,
                 !work && styles.placeholder,
                 !work && index === 3 && styles.lastPlaceholder,
+                !isIntersecting && styles.unrevealed,
+                !isIntersecting && left && styles.unrevealedLeft,
             )}
             aria-hidden={work ? undefined : true}
         >
