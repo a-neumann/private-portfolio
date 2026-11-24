@@ -44,12 +44,9 @@ const styles = stylex.create({
         gap: "0.4rem",
         cursor: "pointer",
         minHeight: "1.5rem",
-        transition: "color 180ms ease",
-        "@media (prefers-reduced-motion: reduce)": {
-            transitionDuration: "0ms",
-        },
+        color: colors.darkTextStrong,
     },
-    selected: { color: colors.accent },
+    selected: { color: colors.white },
     radio: {
         backgroundColor: "transparent",
         color: colors.darkTextStrong,

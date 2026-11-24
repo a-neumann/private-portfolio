@@ -33,10 +33,7 @@ const styles = stylex.create({
         paddingRight: "1.25rem",
         paddingBottom: "1rem",
         paddingLeft: "1.25rem",
-        backgroundColor: {
-            default: colors.darkField,
-            ":focus-within": colors.darkHover,
-        },
+        backgroundColor: colors.darkField,
         borderWidth: 0,
         color: colors.darkTextStrong,
         fontSize: "0.84rem",
@@ -46,12 +43,12 @@ const styles = stylex.create({
         minWidth: 0,
         width: "100%",
         backgroundColor: "transparent",
-        color: colors.accent,
+        color: { default: colors.white, ":focus": colors.accent },
         borderWidth: 0,
         paddingTop: "0.15rem",
         paddingBottom: "0.15rem",
         outline: "none",
-        "::placeholder": { color: colors.placeholder, opacity: 1 },
+        "::placeholder": { color: colors.white, opacity: 0.1 },
     },
     error: { color: colors.error, fontSize: "0.72rem" },
     submit: {
@@ -89,7 +86,7 @@ const styles = stylex.create({
         color: colors.cream,
         mixBlendMode: "difference",
     },
-    note: { color: colors.accent, fontSize: "0.8rem", lineHeight: 1.5 },
+    note: { color: colors.darkText, fontSize: "0.8rem", lineHeight: 1.5 },
 });
 
 export default function ContactForm() {
