@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
-import { Suspense, lazy, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "usehooks-ts";
 import { ClientOnly } from "vike-react/ClientOnly";
 import createMercurySettings from "../../components/main-animation/createMercurySettings";
 import { colors } from "./colors.stylex";
@@ -9,6 +10,20 @@ import SectionNav from "./SectionNav";
 const DevControls = import.meta.env.DEV
     ? lazy(() => import("../../components/main-animation/MercuryDevControls"))
     : null;
+
+const phrases = [
+    "with intent",
+    "with reason",
+    "with persistence",
+    "with spirit",
+] as const;
+type PhraseAnimation = {
+    index: number;
+    length: number;
+    phase: "hold" | "delete" | "pause" | "type";
+};
+
+const phaseDelay = { hold: 4000, delete: 38, pause: 800, type: 58 };
 
 const styles = stylex.create({
     hero: {
@@ -56,7 +71,7 @@ const styles = stylex.create({
         paddingRight: "0.02em",
     },
     intro: {
-        maxWidth: { default: null, "@media (max-width: 700px)": "34ch" },
+        maxWidth: { default: null, "@media (max-width: 700px)": "40ch" },
         overflowWrap: "anywhere",
         fontSize: {
             default: "clamp(0.66rem, 1.1vw, 0.92rem)",
@@ -75,7 +90,79 @@ const styles = stylex.create({
         paddingLeft: "0.15em",
         paddingRight: "0.15em",
     },
+    phrase: { display: "inline-block", minWidth: "16ch", whiteSpace: "nowrap" },
+    caret: {
+        display: "inline-block",
+        width: 1,
+        height: "0.85em",
+        marginLeft: "0.05em",
+        backgroundColor: colors.ink,
+        verticalAlign: "-0.1em",
+    },
 });
+
+function HeroPhrase() {
+    const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)", {
+        initializeWithValue: false,
+    });
+    const [animation, setAnimation] = useState<PhraseAnimation>({
+        index: 0,
+        length: phrases[0].length,
+        phase: "hold",
+    });
+
+    useEffect(() => {
+        if (reducedMotion) return;
+
+        const timeout = window.setTimeout(() => {
+            setAnimation((current) => {
+                if (current.phase === "hold") {
+                    return { ...current, phase: "delete" };
+                }
+                if (current.phase === "delete") {
+                    if (current.length > 1) {
+                        return { ...current, length: current.length - 1 };
+                    }
+                    return {
+                        index: (current.index + 1) % phrases.length,
+                        length: 0,
+                        phase: "pause",
+                    };
+                }
+                if (current.phase === "pause") {
+                    return { ...current, length: 1, phase: "type" };
+                }
+
+                const length = current.length + 1;
+                return {
+                    ...current,
+                    length,
+                    phase:
+                        length === phrases[current.index].length
+                            ? "hold"
+                            : "type",
+                };
+            });
+        }, phaseDelay[animation.phase]);
+
+        return () => window.clearTimeout(timeout);
+    }, [animation, reducedMotion]);
+
+    const text = reducedMotion
+        ? phrases[0]
+        : phrases[animation.index].slice(0, animation.length);
+
+    return (
+        <span {...stylex.props(styles.phrase)}>
+            <mark {...stylex.props(styles.mark)}>
+                {text}
+                {!reducedMotion && animation.phase !== "hold" && (
+                    <span {...stylex.props(styles.caret)} aria-hidden="true" />
+                )}
+            </mark>
+        </span>
+    );
+}
 
 export default function StartSection() {
     const [settings, setSettings] = useState(createMercurySettings);
@@ -103,8 +190,7 @@ export default function StartSection() {
                     I'm a product_engineer, fullstack_developer,
                     digital_alchemist.
                     <br {...stylex.props(styles.introBreak)} />
-                    Let's build something{" "}
-                    <mark {...stylex.props(styles.mark)}>with intent</mark>
+                    Let's build something <HeroPhrase />
                 </p>
             </div>
             <SectionNav />
