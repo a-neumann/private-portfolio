@@ -55,7 +55,7 @@ const styles = stylex.create({
         alignItems: "center",
         backgroundColor: colors.dark,
         color: colors.cream,
-        fontWeight: 500,
+        fontWeight: 400,
         lineHeight: 1.15,
     },
     leftDate: {
@@ -91,7 +91,7 @@ const styles = stylex.create({
         gap: "0.5rem",
         marginTop: "auto",
     },
-    organization: { fontWeight: 500 },
+    organization: { fontWeight: 400 },
     tags: { color: colors.workTextMuted, textAlign: "right" },
 });
 

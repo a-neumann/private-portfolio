@@ -1,19 +1,17 @@
 @layer base {
     @font-face {
-        font-family: Geist;
-        src: url("/fonts/Geist-ExtraLight.woff2") format("woff2");
-        font-weight: 200;
+        font-family: Switzer;
+        src: url("/fonts/Switzer-Light.woff2") format("woff2");
+        font-weight: 300;
+        font-style: normal;
         font-display: swap;
-        unicode-range:
-            U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
     }
     @font-face {
-        font-family: Geist;
-        src: url("/fonts/Geist-SemiBold.woff2") format("woff2");
-        font-weight: 600;
+        font-family: Switzer;
+        src: url("/fonts/Switzer-LightItalic.woff2") format("woff2");
+        font-weight: 300;
+        font-style: italic;
         font-display: swap;
-        unicode-range:
-            U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
     }
     @font-face {
         font-family: "Geist Mono";
@@ -23,15 +21,6 @@
         unicode-range:
             U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
     }
-    @font-face {
-        font-family: "Geist Mono";
-        src: url("/fonts/GeistMono-Medium.woff2") format("woff2");
-        font-weight: 500;
-        font-display: swap;
-        unicode-range:
-            U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-    }
-
     :root {
         font-family: "Geist Mono", monospace;
         color: #c7c2ba;
@@ -56,11 +45,11 @@
         cursor: pointer;
     }
     :focus-visible {
-        outline: 2px solid #38ee61;
+        outline: 2px solid #47ff6c;
         outline-offset: 4px;
     }
     ::selection {
-        background: #38ee61;
+        background: #47ff6c;
         color: #111;
     }
     @media (prefers-reduced-motion: reduce) {

@@ -34,7 +34,7 @@ const styles = stylex.create({
         borderWidth: 0,
         color: colors.darkTextStrong,
         fontSize: "0.84rem",
-        fontWeight: 500,
+        fontWeight: 400,
     },
     legend: { float: "left", width: "100%", marginBottom: "1rem" },
     options: { display: "grid", gap: "1.25rem", clear: "both" },

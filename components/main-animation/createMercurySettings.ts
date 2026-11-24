@@ -58,8 +58,8 @@ export default function createMercurySettings(): MercurySettings {
         codeHold: 1,
         codeFade: 0.2,
         codeGap: 4,
-        dissolveStrength: 1,
-        dissolveSize: 6,
+        dissolveStrength: 0.8,
+        dissolveSize: 10,
         ...defaultSectionSettings(),
     };
 }

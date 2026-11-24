@@ -14,7 +14,7 @@ const styles = stylex.create({
         },
         alignItems: "center",
         fontSize: { default: "0.83rem", "@media (max-width: 700px)": "0.7rem" },
-        fontWeight: 500,
+        fontWeight: 400,
     },
     hero: {
         position: "absolute",

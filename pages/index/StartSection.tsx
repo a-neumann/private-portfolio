@@ -32,14 +32,14 @@ const styles = stylex.create({
         userSelect: "text",
     },
     heading: {
-        fontFamily: "Geist, sans-serif",
-        fontWeight: 200,
+        fontFamily: "Switzer, sans-serif",
+        fontWeight: 300,
         fontSize: {
             default: "clamp(3.2rem, 5.4vw, 6.5rem)",
             "@media (max-width: 700px)": "clamp(3rem, 10vw, 5rem)",
         },
-        letterSpacing: "-0.055em",
-        lineHeight: 1.04,
+        letterSpacing: "-0.015em",
+        lineHeight: 1.33,
         marginTop: 0,
         marginRight: 0,
         marginBottom: {
@@ -48,7 +48,13 @@ const styles = stylex.create({
         },
         marginLeft: 0,
     },
-    headingStrong: { fontWeight: 600 },
+    headingStrong: {
+        fontWeight: 300,
+        fontStyle: "italic",
+        backgroundColor: colors.accent,
+        paddingLeft: "0.05em",
+        paddingRight: "0.02em",
+    },
     intro: {
         maxWidth: { default: null, "@media (max-width: 700px)": "34ch" },
         overflowWrap: "anywhere",
@@ -56,7 +62,7 @@ const styles = stylex.create({
             default: "clamp(0.66rem, 1.1vw, 0.92rem)",
             "@media (max-width: 700px)": "0.68rem",
         },
-        fontWeight: 500,
+        fontWeight: 400,
         lineHeight: { default: 1.9, "@media (max-width: 700px)": 1.65 },
         margin: 0,
     },

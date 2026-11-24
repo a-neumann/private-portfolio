@@ -32,7 +32,7 @@ const styles = stylex.create({
         paddingLeft: "1.25rem",
         textDecoration: "none",
         fontSize: "0.84rem",
-        fontWeight: 500,
+        fontWeight: 400,
         color: colors.darkText,
         transition: "border-color 180ms ease",
         "@media (prefers-reduced-motion: reduce)": {

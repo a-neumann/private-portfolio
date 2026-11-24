@@ -25,7 +25,7 @@ const works: Work[] = [
 
 const styles = stylex.create({
     area: { backgroundColor: colors.cream, color: colors.dark },
-    title: { backgroundColor: colors.dark, color: colors.cream },
+    title: { color: colors.dark },
     timeline: {
         position: "relative",
         display: "grid",

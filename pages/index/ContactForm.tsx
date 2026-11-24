@@ -37,7 +37,7 @@ const styles = stylex.create({
         borderWidth: 0,
         color: colors.darkTextStrong,
         fontSize: "0.84rem",
-        fontWeight: 500,
+        fontWeight: 400,
     },
     input: {
         minWidth: 0,
@@ -73,7 +73,7 @@ const styles = stylex.create({
             transitionDuration: "0ms",
         },
         fontSize: "0.84rem",
-        fontWeight: 500,
+        fontWeight: 400,
         paddingTop: "1rem",
         paddingRight: "1.25rem",
         paddingBottom: "1rem",
