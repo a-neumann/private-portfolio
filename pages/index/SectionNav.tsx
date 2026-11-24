@@ -32,26 +32,47 @@ const styles = stylex.create({
         paddingBottom: "2rem",
     },
     link: {
-        textDecoration: { default: "none", ":hover": "underline" },
-        textUnderlineOffset: "0.25em",
+        position: "relative",
+        isolation: "isolate",
+        display: "inline-block",
+        overflow: "hidden",
+        textDecoration: "none",
         paddingTop: "0.25rem",
         paddingBottom: "0.25rem",
         paddingLeft: "0.1rem",
         paddingRight: "0.1rem",
         whiteSpace: "nowrap",
-        transition:
-            "background-color 180ms ease, color 180ms ease, transform 180ms ease",
-        transform: { default: "translateY(0)", ":hover": "translateY(-2px)" },
+        color: {
+            default: "inherit",
+            ":hover": colors.ink,
+            ":focus-visible": colors.ink,
+        },
+        transition: "color 160ms ease-out",
         "@media (prefers-reduced-motion: reduce)": {
             transitionDuration: "0ms",
         },
     },
+    linkText: {
+        position: "relative",
+        zIndex: 1,
+        textUnderlineOffset: "0.25em",
+    },
     linkActive: { textDecoration: "underline" },
-    heroLink: {
-        backgroundColor: {
-            default: "transparent",
-            ":hover": colors.accent,
-            ":focus-visible": colors.accent,
+    fill: {
+        position: "absolute",
+        inset: 0,
+        zIndex: 0,
+        backgroundColor: colors.accent,
+        pointerEvents: "none",
+        transformOrigin: "left center",
+        transform: {
+            default: "scaleX(0)",
+            [stylex.when.ancestor(":hover")]: "scaleX(1)",
+            [stylex.when.ancestor(":focus-visible")]: "scaleX(1)",
+        },
+        transition: "transform 160ms ease-out",
+        "@media (prefers-reduced-motion: reduce)": {
+            transitionDuration: "0ms",
         },
     },
 });
@@ -67,37 +88,49 @@ export default function SectionNav({
             aria-label="Portfolio sections"
         >
             <a
-                {...stylex.props(
-                    styles.link,
-                    !active && styles.heroLink,
-                    active === "abilities" && styles.linkActive,
-                )}
+                {...stylex.props(styles.link, stylex.defaultMarker())}
                 href="#abilities"
                 aria-current={active === "abilities" ? "location" : undefined}
             >
-                abilities
+                <span {...stylex.props(styles.fill)} aria-hidden="true" />
+                <span
+                    {...stylex.props(
+                        styles.linkText,
+                        active === "abilities" && styles.linkActive,
+                    )}
+                >
+                    abilities
+                </span>
             </a>
             <a
-                {...stylex.props(
-                    styles.link,
-                    !active && styles.heroLink,
-                    active === "works" && styles.linkActive,
-                )}
+                {...stylex.props(styles.link, stylex.defaultMarker())}
                 href="#works"
                 aria-current={active === "works" ? "location" : undefined}
             >
-                works
+                <span {...stylex.props(styles.fill)} aria-hidden="true" />
+                <span
+                    {...stylex.props(
+                        styles.linkText,
+                        active === "works" && styles.linkActive,
+                    )}
+                >
+                    works
+                </span>
             </a>
             <a
-                {...stylex.props(
-                    styles.link,
-                    !active && styles.heroLink,
-                    active === "contact" && styles.linkActive,
-                )}
+                {...stylex.props(styles.link, stylex.defaultMarker())}
                 href="#contact"
                 aria-current={active === "contact" ? "location" : undefined}
             >
-                contact me
+                <span {...stylex.props(styles.fill)} aria-hidden="true" />
+                <span
+                    {...stylex.props(
+                        styles.linkText,
+                        active === "contact" && styles.linkActive,
+                    )}
+                >
+                    contact me
+                </span>
             </a>
         </nav>
     );
