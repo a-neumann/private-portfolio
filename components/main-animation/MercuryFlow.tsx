@@ -34,6 +34,7 @@ import { DISSOLVE_SPACING } from "./usePointerFocus";
  */
 export default function MercuryFlow({
     codeAnchor,
+    onReady,
     sections,
     blockDensity = 0.2,
     blockLife = 2,
@@ -56,6 +57,7 @@ export default function MercuryFlow({
 }: {
     /** Filled in with a function that says where the ribbon is on screen. */
     codeAnchor?: RefObject<MercuryCodeAnchor | null>;
+    onReady?: () => void;
     sections: MercurySectionSettings;
     blockDensity?: number;
     blockLife?: number;
@@ -113,6 +115,15 @@ export default function MercuryFlow({
 
     const group = useRef<Group>(null);
     const surface = useRef<Mesh>(null);
+    const readyFrame = useRef<number | null>(null);
+    useEffect(
+        () => () => {
+            if (readyFrame.current !== null) {
+                window.cancelAnimationFrame(readyFrame.current);
+            }
+        },
+        [],
+    );
     const reducedMotion = useReducedMotion();
     useMercuryTouch({ volume, group, uniforms, wobble: pullWobble });
 
@@ -182,6 +193,11 @@ export default function MercuryFlow({
                 geometry={geometry}
                 frustumCulled={false}
                 receiveShadow
+                onAfterRender={() => {
+                    if (!onReady || readyFrame.current !== null) return;
+                    // Wait until the frame containing the surface has painted.
+                    readyFrame.current = window.requestAnimationFrame(onReady);
+                }}
             >
                 <meshStandardMaterial
                     color="#fff9ed"

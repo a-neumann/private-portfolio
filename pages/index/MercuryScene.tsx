@@ -34,9 +34,11 @@ function CameraZoom({ zoom }: { zoom: number }) {
 export default function MercuryScene({
     settings,
     intro,
+    onReady,
 }: {
     settings: MercurySettings;
     intro: RefObject<HTMLParagraphElement | null>;
+    onReady: () => void;
 }) {
     const codeAnchor = useRef<MercuryCodeAnchor | null>(null);
 
@@ -70,6 +72,7 @@ export default function MercuryScene({
                 <Suspense fallback={null}>
                     <MercuryEnvironment />
                     <MercuryFlow
+                        onReady={onReady}
                         codeAnchor={codeAnchor}
                         sections={settings}
                         blockDensity={settings.blockDensity}

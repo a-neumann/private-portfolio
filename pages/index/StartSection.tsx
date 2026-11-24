@@ -5,6 +5,7 @@ import { ClientOnly } from "vike-react/ClientOnly";
 import createMercurySettings from "../../components/main-animation/createMercurySettings";
 import { colors } from "./colors.stylex";
 import MercuryScene from "./MercuryScene";
+import MercurySceneLoader from "./MercurySceneLoader";
 import SectionNav from "./SectionNav";
 
 const DevControls = import.meta.env.DEV
@@ -166,6 +167,7 @@ function HeroPhrase() {
 
 export default function StartSection() {
     const [settings, setSettings] = useState(createMercurySettings);
+    const [sceneReady, setSceneReady] = useState(false);
     const intro = useRef<HTMLParagraphElement>(null);
 
     return (
@@ -175,8 +177,13 @@ export default function StartSection() {
             aria-labelledby="hero-title"
         >
             <ClientOnly>
-                <MercuryScene settings={settings} intro={intro} />
+                <MercuryScene
+                    settings={settings}
+                    intro={intro}
+                    onReady={() => setSceneReady(true)}
+                />
             </ClientOnly>
+            <MercurySceneLoader ready={sceneReady} />
             <div {...stylex.props(styles.content)}>
                 <h1 {...stylex.props(styles.heading)} id="hero-title">
                     Hi, my name
