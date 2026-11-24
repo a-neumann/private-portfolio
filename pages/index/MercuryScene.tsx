@@ -4,11 +4,11 @@ import { Suspense, lazy, useEffect, useRef, type RefObject } from "react";
 import { ACESFilmicToneMapping } from "three";
 import MercuryCodeOverlay, {
     type MercuryCodeAnchor,
-} from "../../components/mercury/MercuryCodeOverlay";
-import MercuryEnvironment from "../../components/mercury/MercuryEnvironment";
-import MercuryFlow from "../../components/mercury/MercuryFlow";
-import { MERCURY_BACKGROUND } from "../../components/mercury/mercuryShaders";
-import type { MercurySettings } from "../../components/mercury/createMercurySettings";
+} from "../../components/main-animation/MercuryCodeOverlay";
+import MercuryEnvironment from "../../components/main-animation/MercuryEnvironment";
+import MercuryFlow from "../../components/main-animation/MercuryFlow";
+import { MERCURY_BACKGROUND } from "../../components/main-animation/mercuryShaders";
+import type { MercurySettings } from "../../components/main-animation/createMercurySettings";
 
 const DevStats = import.meta.env.DEV
     ? lazy(async () => {

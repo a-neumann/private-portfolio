@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
+import MercuryButtonFill from "../../components/MercuryButtonFill";
 import { colors } from "./colors.stylex";
 import ContactForm from "./ContactForm";
 import SectionNav from "./SectionNav";
@@ -13,23 +14,36 @@ const styles = stylex.create({
     },
     socialLink: {
         display: "inline-block",
+        position: "relative",
+        isolation: "isolate",
+        overflow: "hidden",
         marginTop: "2rem",
+        backgroundColor: "transparent",
         borderWidth: 1,
         borderStyle: "solid",
-        borderColor: { default: colors.darkBorder, ":hover": colors.accent },
-        paddingTop: "0.9rem",
+        borderColor: {
+            default: colors.darkBorder,
+            ":hover": "#b4c2c5",
+            ":focus-visible": "#b4c2c5",
+        },
+        paddingTop: "1rem",
         paddingRight: "1.25rem",
-        paddingBottom: "0.9rem",
+        paddingBottom: "1rem",
         paddingLeft: "1.25rem",
         textDecoration: "none",
-        fontSize: "0.83rem",
+        fontSize: "0.84rem",
         fontWeight: 500,
-        color: { default: colors.darkText, ":hover": colors.accent },
-        transition: "border-color 180ms ease, color 180ms ease",
-        transform: { default: "translateY(0)" },
+        color: colors.darkText,
+        transition: "border-color 180ms ease",
         "@media (prefers-reduced-motion: reduce)": {
             transitionDuration: "0ms",
         },
+    },
+    socialLinkText: {
+        position: "relative",
+        zIndex: 1,
+        color: colors.cream,
+        mixBlendMode: "difference",
     },
 });
 
@@ -53,12 +67,18 @@ export default function ContactSection() {
                         # find me on
                     </h3>
                     <a
-                        {...stylex.props(styles.socialLink)}
+                        {...stylex.props(
+                            styles.socialLink,
+                            stylex.defaultMarker(),
+                        )}
                         href="https://www.linkedin.com/in/andreas-neumann-352388219/"
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        LinkedIn{" "}
+                        <MercuryButtonFill />
+                        <span {...stylex.props(styles.socialLinkText)}>
+                            LinkedIn
+                        </span>{" "}
                         <span {...stylex.props(sectionStyles.visuallyHidden)}>
                             (opens in a new tab)
                         </span>

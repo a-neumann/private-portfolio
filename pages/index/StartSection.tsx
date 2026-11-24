@@ -1,12 +1,12 @@
 import * as stylex from "@stylexjs/stylex";
 import { Suspense, lazy, useRef, useState } from "react";
-import createMercurySettings from "../../components/mercury/createMercurySettings";
+import createMercurySettings from "../../components/main-animation/createMercurySettings";
 import { colors } from "./colors.stylex";
 import MercuryScene from "./MercuryScene";
 import SectionNav from "./SectionNav";
 
 const DevControls = import.meta.env.DEV
-    ? lazy(() => import("../../components/mercury/MercuryDevControls"))
+    ? lazy(() => import("../../components/main-animation/MercuryDevControls"))
     : null;
 
 const styles = stylex.create({

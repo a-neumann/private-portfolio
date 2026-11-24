@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
+import MercuryButtonFill from "../../components/MercuryButtonFill";
 import { colors } from "./colors.stylex";
 import ContactIntentField from "./ContactIntentField";
 
@@ -60,13 +61,17 @@ const styles = stylex.create({
         backgroundColor: "transparent",
         borderWidth: 1,
         borderStyle: "solid",
-        borderColor: colors.accent,
+        borderColor: {
+            default: colors.darkBorder,
+            ":hover": "#b4c2c5",
+            ":focus-visible": "#b4c2c5",
+        },
         color: {
-            default: colors.accent,
+            default: colors.darkText,
             ":hover": colors.ink,
             ":focus-visible": colors.ink,
         },
-        transition: "color 240ms ease",
+        transition: "border-color 180ms ease, color 180ms ease",
         "@media (prefers-reduced-motion: reduce)": {
             transitionDuration: "0ms",
         },
@@ -78,24 +83,11 @@ const styles = stylex.create({
         paddingLeft: "1.25rem",
         marginTop: "2rem",
     },
-    submitFill: {
-        position: "absolute",
-        zIndex: -1,
-        top: 0,
-        right: 0,
-        bottom: 0,
-        left: 0,
-        backgroundColor: colors.accent,
-        transform: {
-            default: "scaleX(0)",
-            [stylex.when.ancestor(":hover")]: "scaleX(1)",
-            [stylex.when.ancestor(":focus-visible")]: "scaleX(1)",
-        },
-        transformOrigin: "center",
-        transition: "transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "@media (prefers-reduced-motion: reduce)": {
-            transitionDuration: "0ms",
-        },
+    submitText: {
+        position: "relative",
+        zIndex: 1,
+        color: colors.cream,
+        mixBlendMode: "difference",
     },
     note: { color: colors.accent, fontSize: "0.8rem", lineHeight: 1.5 },
 });
@@ -187,8 +179,8 @@ export default function ContactForm() {
                 {...stylex.props(styles.submit, stylex.defaultMarker())}
                 type="submit"
             >
-                <span {...stylex.props(styles.submitFill)} aria-hidden="true" />
-                <span>submit request</span>
+                <MercuryButtonFill />
+                <span {...stylex.props(styles.submitText)}>submit request</span>
             </button>
             {previewSubmitted && (
                 <p {...stylex.props(styles.note)} role="status">
