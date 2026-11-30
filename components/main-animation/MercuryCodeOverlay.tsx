@@ -52,8 +52,8 @@ const styles = stylex.create({
         backgroundColor: colors.ink,
     },
     activeLine: {
-        color: colors.ink,
-        backgroundColor: colors.accent,
+        color: "#000",
+        backgroundColor: colors.white,
     },
 });
 

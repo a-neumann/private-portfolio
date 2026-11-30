@@ -49,7 +49,7 @@ export default function createMercurySettings(): MercurySettings {
         lightIntensity: 2,
         wireframe: false,
         shadowOpacity: 1,
-        shadowSoftness: 40,
+        shadowSoftness: 44,
         shadowSpacing: 4.5,
         shadowOffset: 45,
         codeColumns: 52,

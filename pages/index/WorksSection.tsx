@@ -77,9 +77,7 @@ export default function WorksSection({
                 </h2>
                 {selectedTag && (
                     <div {...stylex.props(styles.filter)}>
-                        <span role="status">
-                            [where: {selectedTag.slice(1)}]
-                        </span>
+                        <span role="status">where: {selectedTag.slice(1)}</span>
                         <button
                             {...stylex.props(styles.clear)}
                             type="button"

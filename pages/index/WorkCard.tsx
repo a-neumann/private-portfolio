@@ -102,6 +102,9 @@ const styles = stylex.create({
         gap: "0.5rem",
         marginTop: "auto",
     },
+    link: {
+        fontWeight: { default: 400, ":hover": 700, ":focus-visible": 700 },
+    },
     tags: { color: colors.workTextMuted, marginLeft: "auto" },
 });
 
@@ -153,7 +156,11 @@ export default function WorkCard({
                 <div {...stylex.props(styles.meta)}>
                     {organization && <span>at {organization}</span>}
                     {links?.map(({ href, label }) => (
-                        <a href={href} key={href}>
+                        <a
+                            {...stylex.props(styles.link)}
+                            href={href}
+                            key={href}
+                        >
                             {label}
                         </a>
                     ))}
