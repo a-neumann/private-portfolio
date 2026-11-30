@@ -6,11 +6,17 @@ bun create vike@latest --react
 
 ## Contents
 
+- [Mercury fallback images](#mercury-fallback-images)
 - [Vike](#vike)
   - [Plus files](#plus-files)
   - [Routing](#routing)
   - [SSR](#ssr)
   - [HTML Streaming](#html-streaming)
+
+## Mercury fallback images
+
+Run `bunx playwright install chromium` once, then `bun run generate:mercury`
+to regenerate the two transparent WebP images in `public/mercury`.
 
 ## Vike
 

@@ -115,11 +115,13 @@ export default function MercuryFlow({
 
     const group = useRef<Group>(null);
     const surface = useRef<Mesh>(null);
+    const reportedReady = useRef(false);
     const readyFrame = useRef<number | null>(null);
     useEffect(
         () => () => {
             if (readyFrame.current !== null) {
                 window.cancelAnimationFrame(readyFrame.current);
+                readyFrame.current = null;
             }
         },
         [],
@@ -156,6 +158,19 @@ export default function MercuryFlow({
     }, [codeAnchor, volume, camera, size.width, size.height]);
 
     useFrame((_, delta) => {
+        if (
+            surface.current &&
+            onReady &&
+            !reportedReady.current &&
+            readyFrame.current === null
+        ) {
+            // Report readiness after the frame containing the surface.
+            readyFrame.current = window.requestAnimationFrame(() => {
+                readyFrame.current = null;
+                reportedReady.current = true;
+                onReady();
+            });
+        }
         uniforms.uDissolveStrength.value = dissolveStrength;
         uniforms.uDissolveSize.value = dissolveSize;
         uniforms.uBlocks.value = blockDensity;
@@ -193,11 +208,6 @@ export default function MercuryFlow({
                 geometry={geometry}
                 frustumCulled={false}
                 receiveShadow
-                onAfterRender={() => {
-                    if (!onReady || readyFrame.current !== null) return;
-                    // Wait until the frame containing the surface has painted.
-                    readyFrame.current = window.requestAnimationFrame(onReady);
-                }}
             >
                 <meshStandardMaterial
                     color="#fff9ed"
