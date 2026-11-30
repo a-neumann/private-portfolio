@@ -1,16 +1,24 @@
 import * as stylex from "@stylexjs/stylex";
 import { useIntersectionObserver } from "usehooks-ts";
 import { colors } from "./colors.stylex";
-import { sectionStyles } from "./sectionStyles";
-import WorkPreview from "./WorkPreview";
+import WorkPreview, { type WorkImage } from "./WorkPreview";
+
+export type WorkTag = `#${string}`;
 
 export type Work = {
-    title: string;
     description: string;
-    organization: string;
-    tags: string[];
-    preview: boolean;
+    date?: `${number}-${number}` | `${number}-${number}-${number}`;
+    organization?: string;
+    tags: WorkTag[];
+    preview?: WorkImage | "placeholder";
+    links?: { href: string; label: string }[];
 };
+
+const dateFormatter = new Intl.DateTimeFormat("en", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+});
 
 const styles = stylex.create({
     card: {
@@ -21,15 +29,20 @@ const styles = stylex.create({
         fontSize: "0.8rem",
         lineHeight: 1.35,
         clipPath: "inset(0 0 0 0)",
-        transition: "clip-path 680ms cubic-bezier(0.22, 1, 0.36, 1)",
+        transition:
+            "clip-path 680ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease",
         "@media (prefers-reduced-motion: reduce)": {
             transition: "none",
         },
+    },
+    dimmed: {
+        opacity: { default: 0.25, ":focus-within": 1 },
     },
     unrevealed: {
         clipPath: {
             default: "inset(0 calc(100% - 37px) calc(100% - 50px) 0)",
             "@media (prefers-reduced-motion: reduce)": "inset(0 0 0 0)",
+            ":focus-within": "inset(0 0 0 0)",
         },
     },
     unrevealedLeft: {
@@ -38,11 +51,10 @@ const styles = stylex.create({
             "@media (max-width: 700px)":
                 "inset(0 calc(100% - 37px) calc(100% - 50px) 0)",
             "@media (prefers-reduced-motion: reduce)": "inset(0 0 0 0)",
+            ":focus-within": "inset(0 0 0 0)",
         },
     },
     rightCard: { marginTop: { default: 50, "@media (max-width: 700px)": 0 } },
-    placeholder: { height: { default: 108, "@media (max-width: 700px)": 70 } },
-    lastPlaceholder: { height: 50 },
     date: {
         position: "absolute",
         top: 0,
@@ -69,44 +81,45 @@ const styles = stylex.create({
         paddingTop: "0.9rem",
         paddingBottom: "0.8rem",
         paddingRight: "1rem",
-        paddingLeft: "3.5rem",
+        paddingLeft: "1rem",
     },
-    leftDetails: {
+    dateAtStart: { paddingLeft: "3.5rem" },
+    dateAtEnd: {
         paddingLeft: { default: "1rem", "@media (max-width: 700px)": "3.5rem" },
+        paddingRight: {
+            default: "3.5rem",
+            "@media (max-width: 700px)": "1rem",
+        },
     },
     description: {
-        maxWidth: "28ch",
-        marginTop: 0,
-        marginRight: 0,
-        marginBottom: "1.1rem",
-        marginLeft: 0,
-    },
-    leftDescription: {
-        paddingRight: { default: "2.5rem", "@media (max-width: 700px)": 0 },
+        maxWidth: "52ch",
+        margin: "0 0 0.85rem",
     },
     meta: {
-        display: "grid",
-        gridTemplateColumns: "minmax(0, 1fr) auto",
+        display: "flex",
+        flexWrap: "wrap",
         alignItems: "baseline",
         gap: "0.5rem",
         marginTop: "auto",
     },
-    organization: { fontWeight: 400 },
-    tags: { color: colors.workTextMuted, textAlign: "right" },
+    tags: { color: colors.workTextMuted, marginLeft: "auto" },
 });
 
 export default function WorkCard({
     work,
     index,
+    dimmed,
 }: {
-    work?: Work;
+    work: Work;
     index: number;
+    dimmed: boolean;
 }) {
     const left = index % 2 === 0;
     const { ref, isIntersecting } = useIntersectionObserver({
         rootMargin: "0px 0px -12% 0px",
         freezeOnceVisible: true,
     });
+    const { date, organization, preview, links } = work;
 
     return (
         <article
@@ -114,52 +127,42 @@ export default function WorkCard({
             {...stylex.props(
                 styles.card,
                 !left && styles.rightCard,
-                !work && styles.placeholder,
-                !work && index === 3 && styles.lastPlaceholder,
-                !isIntersecting && styles.unrevealed,
-                !isIntersecting && left && styles.unrevealedLeft,
+                dimmed && styles.dimmed,
+                date &&
+                    !isIntersecting &&
+                    (left ? styles.unrevealedLeft : styles.unrevealed),
             )}
-            aria-hidden={work ? undefined : true}
         >
-            <div
-                {...stylex.props(styles.date, left && styles.leftDate)}
-                aria-label={work ? "January 2022" : undefined}
-            >
-                <span>01</span>
-                <span>22</span>
-            </div>
-            {work && (
-                <div
-                    {...stylex.props(
-                        styles.details,
-                        left && styles.leftDetails,
-                    )}
+            {date && (
+                <time
+                    {...stylex.props(styles.date, left && styles.leftDate)}
+                    dateTime={date}
+                    aria-label={dateFormatter.format(new Date(date))}
                 >
-                    <h3 {...stylex.props(sectionStyles.visuallyHidden)}>
-                        {work.title}
-                    </h3>
-                    <p
-                        {...stylex.props(
-                            styles.description,
-                            left && styles.leftDescription,
-                        )}
-                    >
-                        {work.description}
-                    </p>
-                    <div {...stylex.props(styles.meta)}>
-                        <span>
-                            at{" "}
-                            <strong {...stylex.props(styles.organization)}>
-                                {work.organization}
-                            </strong>
-                        </span>
-                        <span {...stylex.props(styles.tags)}>
-                            {work.tags.join(" ")}
-                        </span>
-                    </div>
-                    {work.preview && <WorkPreview />}
-                </div>
+                    <span aria-hidden="true">{date.slice(5, 7)}</span>
+                    <span aria-hidden="true">{date.slice(2, 4)}</span>
+                </time>
             )}
+            <div
+                {...stylex.props(
+                    styles.details,
+                    date && (left ? styles.dateAtEnd : styles.dateAtStart),
+                )}
+            >
+                <p {...stylex.props(styles.description)}>{work.description}</p>
+                <div {...stylex.props(styles.meta)}>
+                    {organization && <span>at {organization}</span>}
+                    {links?.map(({ href, label }) => (
+                        <a href={href} key={href}>
+                            {label}
+                        </a>
+                    ))}
+                    <span {...stylex.props(styles.tags)}>
+                        {work.tags.join(" ")}
+                    </span>
+                </div>
+                {preview && <WorkPreview image={preview} />}
+            </div>
         </article>
     );
 }

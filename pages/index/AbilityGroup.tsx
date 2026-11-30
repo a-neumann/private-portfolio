@@ -2,10 +2,11 @@ import * as stylex from "@stylexjs/stylex";
 import { useIntersectionObserver } from "usehooks-ts";
 import { colors } from "./colors.stylex";
 import { sectionStyles } from "./sectionStyles";
+import type { WorkTag } from "./WorkCard";
 
 export type AbilityGroupData = {
     name: string;
-    columns: { heading: string; items: string[] }[];
+    columns: { heading: string; items: [name: string, tag?: WorkTag][] }[];
 };
 
 const typeItem = stylex.keyframes({
@@ -86,11 +87,13 @@ const styles = stylex.create({
         },
         opacity: {
             default: 0,
+            "@media (hover: none)": 1,
             [stylex.when.ancestor(":hover")]: 1,
             [stylex.when.ancestor(":focus-within")]: 1,
         },
         pointerEvents: {
             default: "none",
+            "@media (hover: none)": "auto",
             [stylex.when.ancestor(":hover")]: "auto",
             [stylex.when.ancestor(":focus-within")]: "auto",
         },
@@ -99,8 +102,10 @@ const styles = stylex.create({
 
 function AbilityColumn({
     column,
+    onSelectTag,
 }: {
     column: AbilityGroupData["columns"][number];
+    onSelectTag: (tag: WorkTag) => void;
 }) {
     const { ref, isIntersecting } = useIntersectionObserver({
         rootMargin: "0px 0px -10% 0px",
@@ -111,7 +116,7 @@ function AbilityColumn({
         <div ref={ref}>
             <h4 {...stylex.props(styles.heading)}>{column.heading}</h4>
             <ul {...stylex.props(styles.list)}>
-                {column.items.map((item, index) => (
+                {column.items.map(([item, tag], index) => (
                     <li
                         {...stylex.props(styles.item, stylex.defaultMarker())}
                         key={item}
@@ -129,14 +134,16 @@ function AbilityColumn({
                         >
                             {item}
                         </span>
-                        <a
-                            {...stylex.props(styles.where)}
-                            href="#"
-                            onClick={(event) => event.preventDefault()}
-                            aria-label={`Where I've used ${item} — coming soon`}
-                        >
-                            where
-                        </a>
+                        {tag && (
+                            <a
+                                {...stylex.props(styles.where)}
+                                href="#works"
+                                onClick={() => onSelectTag(tag)}
+                                aria-label={`Where I've used ${item}`}
+                            >
+                                where
+                            </a>
+                        )}
                     </li>
                 ))}
             </ul>
@@ -144,13 +151,23 @@ function AbilityColumn({
     );
 }
 
-export default function AbilityGroup({ group }: { group: AbilityGroupData }) {
+export default function AbilityGroup({
+    group,
+    onSelectTag,
+}: {
+    group: AbilityGroupData;
+    onSelectTag: (tag: WorkTag) => void;
+}) {
     return (
         <div>
             <h3 {...stylex.props(sectionStyles.sectionBar)}>{group.name}</h3>
             <div {...stylex.props(styles.columns)}>
                 {group.columns.map((column) => (
-                    <AbilityColumn column={column} key={column.heading} />
+                    <AbilityColumn
+                        column={column}
+                        key={column.heading}
+                        onSelectTag={onSelectTag}
+                    />
                 ))}
             </div>
         </div>

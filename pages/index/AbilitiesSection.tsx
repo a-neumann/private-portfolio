@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import AbilityGroup, { type AbilityGroupData } from "./AbilityGroup";
 import SectionNav from "./SectionNav";
 import { sectionStyles } from "./sectionStyles";
+import type { WorkTag } from "./WorkCard";
 
 const abilities: AbilityGroupData[] = [
     {
@@ -10,31 +11,31 @@ const abilities: AbilityGroupData[] = [
             {
                 heading: "daily basis",
                 items: [
-                    "TypeScript + React",
-                    "Node or Python backends",
-                    "OOP / software architecture design",
-                    "Clean Code / Clean Architecture",
-                    "Testing unit / Playwright / e2e",
-                    "GitHub / CI",
-                    "HTML / CSS / CSS-in-JS / browser APIs",
-                    "REST / GraphQL / RPC",
-                    "Ethereum / Crypto / Web3 / Ethers / Wagmi",
-                    "Three.js",
-                    "Security / OWASP",
-                    "Docker / Linux / terminal",
-                    "AI engineering, research, vibeworking",
-                    "Databases SQL / NoSQL / KV caches",
-                    "OrbitDB / IPFS / IPLD",
+                    ["TypeScript + React", "#typescript"],
+                    ["Node or Python backends", "#backend"],
+                    ["OOP / software architecture design", "#architecture"],
+                    ["Clean Code / Clean Architecture", "#architecture"],
+                    ["Testing unit / Playwright / e2e"],
+                    ["GitHub / CI"],
+                    ["HTML / CSS / CSS-in-JS / browser APIs", "#frontend"],
+                    ["REST / GraphQL / RPC"],
+                    ["Ethereum / Crypto / Web3 / Ethers / Wagmi", "#crypto"],
+                    ["Three.js", "#threejs"],
+                    ["Security / OWASP", "#auth"],
+                    ["Docker / Linux / terminal"],
+                    ["AI engineering, research, vibeworking", "#ai"],
+                    ["Databases SQL / NoSQL / KV caches"],
+                    ["OrbitDB / IPFS / IPLD"],
                 ],
             },
             {
                 heading: "familiar with",
                 items: [
-                    "agentic systems development",
-                    "pentesting / hacking",
-                    "K8s / GCloud / Serverless",
-                    "RAG and vector databases",
-                    "Rust",
+                    ["agentic systems development", "#agents"],
+                    ["pentesting / hacking"],
+                    ["K8s / GCloud / Serverless"],
+                    ["RAG and vector databases"],
+                    ["Rust"],
                 ],
             },
         ],
@@ -45,14 +46,17 @@ const abilities: AbilityGroupData[] = [
             {
                 heading: "daily basis",
                 items: [
-                    "Product thinking",
-                    "Interaction design",
-                    "Creative prototyping",
+                    ["Product thinking", "#product"],
+                    ["Interaction design", "#interaction"],
+                    ["Creative prototyping", "#prototype"],
                 ],
             },
             {
                 heading: "familiar with",
-                items: ["Visual systems", "Motion and 3D exploration"],
+                items: [
+                    ["Visual systems", "#visual-design"],
+                    ["Motion and 3D exploration", "#3d"],
+                ],
             },
         ],
     },
@@ -68,7 +72,11 @@ const styles = stylex.create({
     },
 });
 
-export default function AbilitiesSection() {
+export default function AbilitiesSection({
+    onSelectTag,
+}: {
+    onSelectTag: (tag: WorkTag) => void;
+}) {
     return (
         <section
             {...stylex.props(sectionStyles.contentSection)}
@@ -84,7 +92,11 @@ export default function AbilitiesSection() {
                 </h2>
                 <div {...stylex.props(styles.groups)}>
                     {abilities.map((group) => (
-                        <AbilityGroup group={group} key={group.name} />
+                        <AbilityGroup
+                            group={group}
+                            key={group.name}
+                            onSelectTag={onSelectTag}
+                        />
                     ))}
                 </div>
                 <SectionNav active="abilities" />

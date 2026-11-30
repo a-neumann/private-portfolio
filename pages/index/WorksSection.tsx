@@ -2,30 +2,33 @@ import * as stylex from "@stylexjs/stylex";
 import { colors } from "./colors.stylex";
 import SectionNav from "./SectionNav";
 import { sectionStyles } from "./sectionStyles";
-import WorkCard, { type Work } from "./WorkCard";
-
-const works: Work[] = [
-    {
-        title: "x402 AI payment prototype",
-        description:
-            "Built an x402 AI payment prototype as a hackathon project",
-        organization: "syte",
-        tags: ["#ai", "#crypto"],
-        preview: false,
-    },
-    {
-        title: "x402 AI payment prototype",
-        description:
-            "Built an x402 AI payment prototype as a hackathon project",
-        organization: "syte",
-        tags: ["#ai", "#crypto"],
-        preview: true,
-    },
-];
+import WorkCard, { type WorkTag } from "./WorkCard";
+import { works } from "./works";
 
 const styles = stylex.create({
     area: { backgroundColor: colors.cream, color: colors.dark },
     title: { color: colors.dark },
+    filter: {
+        position: "sticky",
+        top: "1rem",
+        zIndex: 1,
+        alignSelf: "flex-end",
+        display: "flex",
+        alignItems: "center",
+        gap: "0.75rem",
+        padding: "0.5rem 0.75rem",
+        marginBottom: "0.75rem",
+        backgroundColor: colors.dark,
+        color: colors.cream,
+        fontSize: "0.78rem",
+    },
+    clear: {
+        borderWidth: 0,
+        padding: "0.15rem",
+        color: colors.accent,
+        backgroundColor: "transparent",
+        textDecoration: "underline",
+    },
     timeline: {
         position: "relative",
         display: "grid",
@@ -51,12 +54,19 @@ const styles = stylex.create({
     },
 });
 
-export default function WorksSection() {
+export default function WorksSection({
+    selectedTag,
+    onClearTag,
+}: {
+    selectedTag?: WorkTag;
+    onClearTag: () => void;
+}) {
     return (
         <section
             {...stylex.props(sectionStyles.contentSection, styles.area)}
             id="works"
             aria-labelledby="works-title"
+            tabIndex={-1}
         >
             <div {...stylex.props(sectionStyles.sectionInner)}>
                 <h2
@@ -65,6 +75,21 @@ export default function WorksSection() {
                 >
                     works
                 </h2>
+                {selectedTag && (
+                    <div {...stylex.props(styles.filter)}>
+                        <span role="status">
+                            [where: {selectedTag.slice(1)}]
+                        </span>
+                        <button
+                            {...stylex.props(styles.clear)}
+                            type="button"
+                            onClick={onClearTag}
+                            aria-label="Clear Works filter"
+                        >
+                            clear
+                        </button>
+                    </div>
+                )}
                 <div {...stylex.props(styles.timeline)}>
                     <div
                         {...stylex.props(styles.centerLine)}
@@ -74,11 +99,12 @@ export default function WorksSection() {
                         <WorkCard
                             work={work}
                             index={index}
-                            key={`${work.title}-${index}`}
+                            key={work.description}
+                            dimmed={
+                                !!selectedTag &&
+                                !work.tags.includes(selectedTag)
+                            }
                         />
-                    ))}
-                    {[2, 3].map((index) => (
-                        <WorkCard index={index} key={index} />
                     ))}
                 </div>
                 <SectionNav active="works" />

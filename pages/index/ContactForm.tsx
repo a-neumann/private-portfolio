@@ -11,6 +11,7 @@ const contactSchema = z.object({
     name: z.string().trim().min(2, "Please enter your name."),
     company: z.string(),
     reach: z.string().trim().min(3, "Please add a way to reach you."),
+    topic: z.string().trim().min(3, "Please describe your project or idea"),
     intent: z.enum(["project", "consultancy", "job"]),
 });
 type ContactValues = z.infer<typeof contactSchema>;
@@ -98,7 +99,13 @@ export default function ContactForm() {
         formState: { errors },
     } = useForm<ContactValues>({
         resolver: zodResolver(contactSchema),
-        defaultValues: { name: "", company: "", reach: "", intent: "project" },
+        defaultValues: {
+            name: "",
+            company: "",
+            reach: "",
+            topic: "",
+            intent: "project",
+        },
     });
     return (
         <form
@@ -157,6 +164,27 @@ export default function ContactForm() {
                                 role="alert"
                             >
                                 {errors.reach.message}
+                            </small>
+                        )}
+                    </label>
+                    <label {...stylex.props(styles.field)}>
+                        <span>&gt; let's talk about</span>
+                        <input
+                            {...stylex.props(styles.input)}
+                            {...register("topic")}
+                            placeholder="your project or idea"
+                            aria-invalid={!!errors.topic}
+                            aria-describedby={
+                                errors.topic ? "topic-error" : undefined
+                            }
+                        />
+                        {errors.topic && (
+                            <small
+                                {...stylex.props(styles.error)}
+                                id="topic-error"
+                                role="alert"
+                            >
+                                {errors.topic.message}
                             </small>
                         )}
                     </label>
