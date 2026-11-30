@@ -58,6 +58,21 @@ const styles = stylex.create({
         textUnderlineOffset: "0.25em",
     },
     linkActive: { textDecoration: "underline" },
+    imprintLink: {
+        order: { default: -1, "@media (max-width: 700px)": 0 },
+        marginInlineEnd: { default: "auto", "@media (max-width: 700px)": 0 },
+        color: {
+            default: "color-mix(in srgb, currentColor 68%, transparent)",
+            ":hover": "inherit",
+            ":focus-visible": "inherit",
+        },
+        textDecoration: {
+            default: "none",
+            ":hover": "underline",
+            ":focus-visible": "underline",
+        },
+        textUnderlineOffset: "0.25em",
+    },
     fill: {
         position: "absolute",
         inset: 0,
@@ -132,6 +147,15 @@ export default function SectionNav({
                     contact me
                 </span>
             </a>
+            {active === "contact" && (
+                <a
+                    {...stylex.props(styles.link, styles.imprintLink)}
+                    href="/impressum"
+                    data-vike="false"
+                >
+                    imprint
+                </a>
+            )}
         </nav>
     );
 }
