@@ -71,17 +71,20 @@ function MercuryFrameMonitor({ onSlow }: { onSlow: () => void }) {
 export default function MercuryScene({
     intro,
     capture,
+    reducedDetail,
     monitorFrames,
     onFallback,
 }: {
     intro: RefObject<HTMLParagraphElement | null>;
     capture: boolean;
+    reducedDetail: boolean;
     monitorFrames: boolean;
     onFallback: () => void;
 }) {
     const codeAnchor = useRef<MercuryCodeAnchor | null>(null);
     const [settings, setSettings] = useState(createMercurySettings);
     const [ready, setReady] = useState(false);
+    const shadowMapSize = reducedDetail ? 512 : 1024;
 
     useEffect(() => {
         if (capture || ready) return;
@@ -106,7 +109,7 @@ export default function MercuryScene({
                         near: 0.1,
                         far: 100,
                     }}
-                    dpr={[1, 2]}
+                    dpr={[1, reducedDetail ? 1.5 : 2]}
                     gl={{
                         alpha: true,
                         antialias: true,
@@ -132,7 +135,7 @@ export default function MercuryScene({
                         color="#fff8ed"
                         intensity={settings.lightIntensity}
                         castShadow
-                        shadow-mapSize={[1024, 1024]}
+                        shadow-mapSize={[shadowMapSize, shadowMapSize]}
                         shadow-camera-left={-9}
                         shadow-camera-right={9}
                         shadow-camera-top={9}
@@ -142,7 +145,7 @@ export default function MercuryScene({
                         shadow-normalBias={0.025}
                     />
                     <Suspense fallback={null}>
-                        <MercuryEnvironment />
+                        <MercuryEnvironment reducedDetail={reducedDetail} />
                         <MercuryFlow
                             onReady={() => setReady(true)}
                             codeAnchor={capture ? undefined : codeAnchor}
@@ -157,7 +160,9 @@ export default function MercuryScene({
                             pointerResetSpeed={settings.pointerResetSpeed}
                             blockBevel={settings.blockBevel}
                             twist={settings.twist}
-                            resolution={settings.resolution}
+                            resolution={
+                                settings.resolution * (reducedDetail ? 0.75 : 1)
+                            }
                             wireframe={settings.wireframe}
                             shadowOpacity={settings.shadowOpacity}
                             shadowSoftness={settings.shadowSoftness}

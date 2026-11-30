@@ -73,12 +73,18 @@ export default function MercuryHero({
             cpuPerformance?: number;
             deviceMemory?: number;
         };
-    const lowMemory = deviceMemory !== undefined && deviceMemory <= 4;
+    const lowMemory =
+        deviceMemory !== undefined && deviceMemory <= (touchDevice ? 2 : 4);
     const lowCpu =
         cpuPerformance === 1 ||
         (!cpuPerformance &&
             hardwareConcurrency > 0 &&
             hardwareConcurrency <= 4);
+    const reducedDetail =
+        touchDevice &&
+        ((deviceMemory !== undefined && deviceMemory <= 4) ||
+            cpuPerformance === 2 ||
+            (!cpuPerformance && deviceMemory === undefined));
 
     if (!capture && (lowMemory || lowCpu || reducedMotion || usePoster)) {
         return <MercuryPoster />;
@@ -92,6 +98,7 @@ export default function MercuryHero({
                 <MercuryScene
                     intro={intro}
                     capture={capture}
+                    reducedDetail={!capture && reducedDetail}
                     monitorFrames={!capture && touchDevice}
                     onFallback={() => setUsePoster(true)}
                 />

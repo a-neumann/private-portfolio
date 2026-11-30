@@ -2,12 +2,20 @@ import { Environment, Lightformer } from "@react-three/drei";
 import { BackSide } from "three";
 import { MERCURY_BACKGROUND } from "./mercuryShaders";
 
-export default function MercuryEnvironment() {
+export default function MercuryEnvironment({
+    reducedDetail,
+}: {
+    reducedDetail: boolean;
+}) {
     return (
         <Environment
-            files="/environments/studio_small_03_2k.hdr"
+            files={
+                reducedDetail
+                    ? "/environments/studio_small_03_1k.hdr"
+                    : "/environments/studio_small_03_2k.hdr"
+            }
             environmentRotation={[0, 0.8, 0]}
-            resolution={1024}
+            resolution={reducedDetail ? 512 : 1024}
             frames={1}
         >
             {/* CC0 studio by Greg Zaal: https://polyhaven.com/a/studio_small_03 */}
