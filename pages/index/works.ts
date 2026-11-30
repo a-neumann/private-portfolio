@@ -1,3 +1,12 @@
+import check24 from "../../assets/works/check24.jpeg";
+import edekaDigihz from "../../assets/works/edeka-digihz.png";
+import stroetmannKundenportal from "../../assets/works/stroeatmann-kdportal.png";
+import syteDraft from "../../assets/works/syte-draft.png";
+import syteExplore from "../../assets/works/syte-explore.webp";
+import syteProfit from "../../assets/works/syte-profit.webp";
+import syteRenovate from "../../assets/works/syte-renovate.webp";
+import syteSearch from "../../assets/works/syte-search.png";
+import wwfRainforest from "../../assets/works/wwf-rainforest.png";
 import type { Work } from "./WorkCard";
 
 export const works: Work[] = [
@@ -28,7 +37,10 @@ export const works: Work[] = [
             "I helped bring city-scale LiDAR point clouds into syte Explore, so users could inspect real buildings in 3D right on the map.",
         organization: "syte",
         tags: ["#lidar", "#threejs", "#3d"],
-        preview: "placeholder",
+        preview: {
+            src: syteExplore,
+            alt: "Property development potential beside a map in syte Explore",
+        },
     },
     {
         date: "2026-05",
@@ -43,7 +55,6 @@ export const works: Work[] = [
             "I helped turn rough 3D building sketches into realistic AI renderings in the syte app.",
         organization: "syte",
         tags: ["#ai", "#3d"],
-        preview: "placeholder",
     },
     {
         date: "2025-12",
@@ -51,7 +62,10 @@ export const works: Work[] = [
             "I built syte Draft as a mini CAD prototype in Three.js. It grew into one of syte’s bestselling features, with tools to sketch buildings with floor and usages and generate roofs right in the browser.",
         organization: "syte",
         tags: ["#threejs", "#3d", "#product", "#prototype"],
-        preview: "placeholder",
+        preview: {
+            src: syteDraft,
+            alt: "Two building models on a parcel in the syte Draft 3D editor",
+        },
     },
     {
         date: "2025-12",
@@ -77,7 +91,6 @@ export const works: Work[] = [
         description:
             "I designed and built the frontend for DecenSpace, a blockchain marketplace for satellite communications founded by a friend. We won first place in the DePIN track at Colosseum’s Solana Breakout Hackathon.",
         tags: ["#hackathon", "#solana", "#crypto", "#interaction"],
-        preview: "placeholder",
         links: [
             {
                 href: "https://blog.colosseum.com/announcing-the-winners-of-the-solana-breakout-hackathon/",
@@ -86,12 +99,22 @@ export const works: Work[] = [
         ],
     },
     {
+        date: "2025-03",
+        description:
+            "I built the report for syte Renovate, which compares a building’s current energy performance, proposed improvements and projected results.",
+        organization: "syte",
+        tags: ["#typescript", "#product", "#pdf"],
+        preview: {
+            src: syteRenovate,
+            alt: "syte Renovate dashboard showing projected energy savings and renovation costs",
+        },
+    },
+    {
         date: "2024-05",
         description:
             "I built a PDF export that turns property data and rendered 3D maps into print-quality reports.",
         organization: "syte",
         tags: ["#pdf", "#maps", "#visual-design"],
-        preview: "placeholder",
     },
     {
         date: "2023-09",
@@ -99,6 +122,10 @@ export const works: Work[] = [
             "I designed syte Profit with our product manager and built the interactive calculator to see whether a building project would pay off.",
         organization: "syte",
         tags: ["#proptech", "#data", "#product", "#interaction"],
+        preview: {
+            src: syteProfit,
+            alt: "syte Profit table comparing costs for three development scenarios",
+        },
     },
     {
         date: "2023-05",
@@ -106,6 +133,17 @@ export const works: Work[] = [
             "I built syte’s first AI assistant with my own agent loop and tool calls, back when both were still uncommon.",
         organization: "syte",
         tags: ["#ai", "#backend", "#agents"],
+    },
+    {
+        date: "2023-03",
+        description:
+            "I helped build syte Search, a guided property search that lets users narrow down sites and explore the results on an interactive map. I designed the reusable question flow and built the results list and map.",
+        organization: "syte",
+        tags: ["#typescript", "#architecture", "#product"],
+        preview: {
+            src: syteSearch,
+            alt: "syte Search screen with options for residential, commercial and other property searches",
+        },
     },
     {
         date: "2022-10",
@@ -126,7 +164,10 @@ export const works: Work[] = [
         description:
             "I built Stroetmann’s digital weekly flyer, which now reaches thousands of EDEKA customers.",
         tags: ["#frontend", "#retail"],
-        preview: "placeholder",
+        preview: {
+            src: edekaDigihz,
+            alt: "EDEKA’s digital weekly flyer showing grocery offers and category filters",
+        },
         links: [
             {
                 href: "https://werbung-ecenter-muenster-eins.stroetmann.de/",
@@ -143,13 +184,20 @@ export const works: Work[] = [
         description:
             "I built an interactive map for rainforest conservation donations with Brandung, an agency working with WWF.",
         tags: ["#maps", "#conservation", "#interaction"],
-        preview: "placeholder",
+        preview: {
+            src: wwfRainforest,
+            alt: "WWF donation map with selectable hexagons over the Peruvian rainforest",
+        },
     },
     {
         date: "2021-02",
         description:
             "Created a centralized B2B customer portal for a major food wholesaler serving over 80 independent EDEKA retailers, still in operation today.",
         tags: ["#b2b", "#retail", "#product"],
+        preview: {
+            src: stroetmannKundenportal,
+            alt: "Stroetmann customer portal home with tiles for orders, documents, deliveries and contacts",
+        },
         links: [
             {
                 href: "https://github.com/a-neumann/stroetmann_kundenportal/tree/main",
@@ -162,6 +210,10 @@ export const works: Work[] = [
         description:
             "I modernized CHECK24’s hotel comparison frontend and build stack. The team still uses TypeScript, React and modern bundlers.",
         tags: ["#frontend", "#typescript"],
+        preview: {
+            src: check24,
+            alt: "CHECK24 hotel comparison results for Berlin with filters and prices",
+        },
     },
     {
         date: "2014-01",

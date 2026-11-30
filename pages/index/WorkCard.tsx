@@ -10,7 +10,7 @@ export type Work = {
     date?: `${number}-${number}` | `${number}-${number}-${number}`;
     organization?: string;
     tags: WorkTag[];
-    preview?: WorkImage | "placeholder";
+    preview?: WorkImage;
     links?: { href: string; label: string }[];
 };
 

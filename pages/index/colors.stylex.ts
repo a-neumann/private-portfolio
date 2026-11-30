@@ -18,7 +18,6 @@ export const colors = stylex.defineVars({
     workCard: "#c4beb4",
     workTextMuted: "#77736c",
     workLine: "#5e5a53",
-    preview: "#e9e7e2",
     previewText: "#68655e",
     previewDark: "#2a2926",
     previewRule: "#c8c5be",

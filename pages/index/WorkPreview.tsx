@@ -9,20 +9,12 @@ const styles = stylex.create({
         width: "100%",
         height: "clamp(120px, 18vw, 185px)",
         marginTop: "0.9rem",
-        backgroundColor: colors.preview,
+        backgroundColor: colors.darkTextMuted,
         objectFit: "contain",
     },
 });
 
-export default function WorkPreview({
-    image,
-}: {
-    image: WorkImage | "placeholder";
-}) {
-    if (image === "placeholder") {
-        return <div {...stylex.props(styles.preview)} aria-hidden="true" />;
-    }
-
+export default function WorkPreview({ image }: { image: WorkImage }) {
     return (
         <img
             {...stylex.props(styles.preview)}
