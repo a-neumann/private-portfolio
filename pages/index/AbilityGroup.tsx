@@ -60,6 +60,9 @@ const styles = stylex.create({
             [stylex.when.ancestor(":hover")]: colors.darkRaised,
             [stylex.when.ancestor(":focus-within")]: colors.darkRaised,
         },
+        color: colors.darkText,
+    },
+    linkedItemText: {
         color: {
             default: colors.darkText,
             [stylex.when.ancestor(":hover")]: colors.accent,
@@ -124,6 +127,7 @@ function AbilityColumn({
                         <span
                             {...stylex.props(
                                 styles.itemText,
+                                tag && styles.linkedItemText,
                                 isIntersecting && styles.revealedText,
                             )}
                             style={{

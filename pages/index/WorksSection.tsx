@@ -98,8 +98,8 @@ export default function WorksSection({
                             work={work}
                             index={index}
                             key={work.description}
-                            dimmed={
-                                !!selectedTag &&
+                            collapsed={
+                                selectedTag !== undefined &&
                                 !work.tags.includes(selectedTag)
                             }
                         />

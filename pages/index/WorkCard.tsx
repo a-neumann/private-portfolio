@@ -20,6 +20,8 @@ const dateFormatter = new Intl.DateTimeFormat("en", {
     timeZone: "UTC",
 });
 
+const collapsedCardHeight = 6;
+
 const styles = stylex.create({
     card: {
         position: "relative",
@@ -29,14 +31,22 @@ const styles = stylex.create({
         fontSize: "0.8rem",
         lineHeight: 1.35,
         clipPath: "inset(0 0 0 0)",
-        transition:
-            "clip-path 680ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease",
+        transition: "clip-path 680ms cubic-bezier(0.22, 1, 0.36, 1)",
         "@media (prefers-reduced-motion: reduce)": {
             transition: "none",
         },
     },
-    dimmed: {
-        opacity: { default: 0.25, ":focus-within": 1 },
+    collapsedCard: {
+        position: "relative",
+        height: collapsedCardHeight,
+        backgroundColor: colors.workCard,
+        opacity: 0.25,
+    },
+    collapsedRightCard: {
+        marginTop: {
+            default: collapsedCardHeight,
+            "@media (max-width: 700px)": 0,
+        },
     },
     unrevealed: {
         clipPath: {
@@ -55,11 +65,17 @@ const styles = stylex.create({
         },
     },
     rightCard: { marginTop: { default: 50, "@media (max-width: 700px)": 0 } },
-    date: {
+    marker: {
         position: "absolute",
         top: 0,
         left: 0,
         width: 37,
+    },
+    collapsedMarker: {
+        height: collapsedCardHeight,
+        backgroundColor: colors.ink,
+    },
+    date: {
         height: 50,
         display: "flex",
         flexDirection: "column",
@@ -70,7 +86,7 @@ const styles = stylex.create({
         fontWeight: 400,
         lineHeight: 1.15,
     },
-    leftDate: {
+    leftCardMarker: {
         left: { default: "auto", "@media (max-width: 700px)": 0 },
         right: { default: 0, "@media (max-width: 700px)": "auto" },
     },
@@ -105,23 +121,48 @@ const styles = stylex.create({
     link: {
         fontWeight: { default: 400, ":hover": 700, ":focus-visible": 700 },
     },
-    tags: { color: colors.workTextMuted, marginLeft: "auto" },
+    tags: {
+        flexBasis: "100%",
+        textAlign: "left",
+        color: colors.workTextMuted,
+    },
 });
 
 export default function WorkCard({
     work,
     index,
-    dimmed,
+    collapsed,
 }: {
     work: Work;
     index: number;
-    dimmed: boolean;
+    collapsed: boolean;
 }) {
     const left = index % 2 === 0;
     const { ref, isIntersecting } = useIntersectionObserver({
         rootMargin: "0px 0px -12% 0px",
         freezeOnceVisible: true,
     });
+
+    if (collapsed) {
+        return (
+            <div
+                {...stylex.props(
+                    styles.collapsedCard,
+                    !left && styles.collapsedRightCard,
+                )}
+                aria-hidden="true"
+            >
+                <span
+                    {...stylex.props(
+                        styles.marker,
+                        styles.collapsedMarker,
+                        left && styles.leftCardMarker,
+                    )}
+                />
+            </div>
+        );
+    }
+
     const { date, organization, preview, links } = work;
 
     return (
@@ -130,7 +171,6 @@ export default function WorkCard({
             {...stylex.props(
                 styles.card,
                 !left && styles.rightCard,
-                dimmed && styles.dimmed,
                 date &&
                     !isIntersecting &&
                     (left ? styles.unrevealedLeft : styles.unrevealed),
@@ -138,7 +178,11 @@ export default function WorkCard({
         >
             {date && (
                 <time
-                    {...stylex.props(styles.date, left && styles.leftDate)}
+                    {...stylex.props(
+                        styles.marker,
+                        styles.date,
+                        left && styles.leftCardMarker,
+                    )}
                     dateTime={date}
                     aria-label={dateFormatter.format(new Date(date))}
                 >
