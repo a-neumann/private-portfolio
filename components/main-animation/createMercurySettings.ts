@@ -3,6 +3,8 @@ import {
     type MercurySectionSettings,
 } from "./createMercuryVolume";
 
+export const MERCURY_MOBILE_RESOLUTION = 0.4;
+
 export type MercurySettings = {
     blockDensity: number;
     blockLife: number;

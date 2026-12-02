@@ -15,7 +15,10 @@ import MercuryCodeOverlay, {
 import MercuryEnvironment from "../../components/main-animation/MercuryEnvironment";
 import MercuryFlow from "../../components/main-animation/MercuryFlow";
 import { MERCURY_BACKGROUND } from "../../components/main-animation/mercuryShaders";
-import createMercurySettings from "../../components/main-animation/createMercurySettings";
+import createMercurySettings, {
+    MERCURY_MOBILE_RESOLUTION,
+} from "../../components/main-animation/createMercurySettings";
+import { useMediaQuery } from "usehooks-ts";
 import MercurySceneLoader from "./MercurySceneLoader";
 import colorPalette from "./colorPalette";
 
@@ -85,6 +88,9 @@ export default function MercuryScene({
     const codeAnchor = useRef<MercuryCodeAnchor | null>(null);
     const [settings, setSettings] = useState(createMercurySettings);
     const [ready, setReady] = useState(false);
+    const smallPortrait = useMediaQuery(
+        "(max-width: 700px) and (orientation: portrait)",
+    );
     const shadowMapSize = reducedDetail ? 512 : 1024;
 
     useEffect(() => {
@@ -162,7 +168,10 @@ export default function MercuryScene({
                             blockBevel={settings.blockBevel}
                             twist={settings.twist}
                             resolution={
-                                settings.resolution * (reducedDetail ? 0.75 : 1)
+                                smallPortrait
+                                    ? MERCURY_MOBILE_RESOLUTION
+                                    : settings.resolution *
+                                      (reducedDetail ? 0.75 : 1)
                             }
                             wireframe={settings.wireframe}
                             shadowOpacity={settings.shadowOpacity}
