@@ -25,8 +25,8 @@ const styles = stylex.create({
         height: "100dvh",
         position: "relative",
         overflow: "hidden",
-        backgroundColor: colors.cream,
-        color: colors.ink,
+        backgroundColor: colors.surfacePage,
+        color: colors.textOnPageStrong,
         scrollSnapAlign: "start",
         scrollSnapStop: "normal",
     },
@@ -81,7 +81,7 @@ const styles = stylex.create({
     },
     mark: {
         backgroundColor: colors.accent,
-        color: colors.ink,
+        color: colors.textOnPageStrong,
         paddingLeft: "0.15em",
         paddingRight: "0.15em",
     },
@@ -91,7 +91,7 @@ const styles = stylex.create({
         width: 1,
         height: "0.85em",
         marginLeft: "0.05em",
-        backgroundColor: colors.ink,
+        backgroundColor: colors.surfaceContrast,
         verticalAlign: "-0.1em",
     },
 });

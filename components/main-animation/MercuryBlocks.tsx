@@ -24,6 +24,7 @@ import {
 } from "./mercuryShaders";
 import usePointerFocus from "./usePointerFocus";
 import useReducedMotion from "./useReducedMotion";
+import colorPalette from "../../pages/index/colorPalette";
 
 // Frames between cube captures. A capture is six renders, and the environment
 // is static, so the cadence only has to keep up with the pointer sliding the
@@ -162,7 +163,7 @@ export default function MercuryBlocks({
                 sharpest level: a few thousand small faces each resolving one
                 texel of it is what crawled and flickered. */}
                 <meshStandardMaterial
-                    color="#fff9ed"
+                    color={colorPalette.mercurySurface}
                     metalness={1}
                     roughness={0.1}
                     envMap={cubeTarget.texture}

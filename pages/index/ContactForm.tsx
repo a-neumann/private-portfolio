@@ -34,9 +34,9 @@ const styles = stylex.create({
         paddingRight: "1.25rem",
         paddingBottom: "1rem",
         paddingLeft: "1.25rem",
-        backgroundColor: colors.darkField,
+        backgroundColor: colors.surfaceField,
         borderWidth: 0,
-        color: colors.darkTextStrong,
+        color: colors.textField,
         fontSize: "0.84rem",
         fontWeight: 400,
     },
@@ -44,12 +44,12 @@ const styles = stylex.create({
         minWidth: 0,
         width: "100%",
         backgroundColor: "transparent",
-        color: { default: colors.white, ":focus": colors.accent },
+        color: { default: colors.textHighContrast, ":focus": colors.accent },
         borderWidth: 0,
         paddingTop: "0.15rem",
         paddingBottom: "0.15rem",
         outline: "none",
-        "::placeholder": { color: colors.white, opacity: 0.1 },
+        "::placeholder": { color: colors.textHighContrast, opacity: 0.1 },
     },
     error: { color: colors.error, fontSize: "0.72rem" },
     submit: {
@@ -60,14 +60,14 @@ const styles = stylex.create({
         borderWidth: 1,
         borderStyle: "solid",
         borderColor: {
-            default: colors.darkBorder,
+            default: colors.borderSection,
             ":hover": "#b4c2c5",
             ":focus-visible": "#b4c2c5",
         },
         color: {
-            default: colors.darkText,
-            ":hover": colors.ink,
-            ":focus-visible": colors.ink,
+            default: colors.textOnSection,
+            ":hover": colors.textOnPageStrong,
+            ":focus-visible": colors.textOnPageStrong,
         },
         transition: "border-color 180ms ease, color 180ms ease",
         "@media (prefers-reduced-motion: reduce)": {
@@ -84,10 +84,10 @@ const styles = stylex.create({
     submitText: {
         position: "relative",
         zIndex: 1,
-        color: colors.cream,
+        color: colors.textOnSectionStrong,
         mixBlendMode: "difference",
     },
-    note: { color: colors.darkText, fontSize: "0.8rem", lineHeight: 1.5 },
+    note: { color: colors.textOnSection, fontSize: "0.8rem", lineHeight: 1.5 },
 });
 
 export default function ContactForm() {

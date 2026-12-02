@@ -17,6 +17,7 @@ import MercuryFlow from "../../components/main-animation/MercuryFlow";
 import { MERCURY_BACKGROUND } from "../../components/main-animation/mercuryShaders";
 import createMercurySettings from "../../components/main-animation/createMercurySettings";
 import MercurySceneLoader from "./MercurySceneLoader";
+import colorPalette from "./colorPalette";
 
 const DevStats = import.meta.env.DEV
     ? lazy(async () => {
@@ -132,7 +133,7 @@ export default function MercuryScene({
                     <ambientLight color={MERCURY_BACKGROUND} intensity={0.5} />
                     <directionalLight
                         position={[-5, 7, 3]}
-                        color="#fff8ed"
+                        color={colorPalette.mercuryLightKey}
                         intensity={settings.lightIntensity}
                         castShadow
                         shadow-mapSize={[shadowMapSize, shadowMapSize]}

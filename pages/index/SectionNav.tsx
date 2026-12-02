@@ -44,8 +44,8 @@ const styles = stylex.create({
         whiteSpace: "nowrap",
         color: {
             default: "inherit",
-            ":hover": colors.ink,
-            ":focus-visible": colors.ink,
+            ":hover": colors.textOnPageStrong,
+            ":focus-visible": colors.textOnPageStrong,
         },
         transition: "color 160ms ease-out",
         "@media (prefers-reduced-motion: reduce)": {

@@ -25,6 +25,7 @@ import {
 import useMercuryTouch from "./useMercuryTouch";
 import useReducedMotion from "./useReducedMotion";
 import { DISSOLVE_SPACING } from "./usePointerFocus";
+import colorPalette from "../../pages/index/colorPalette";
 
 /**
  * The ribbon itself: the resting volume meshed, deformed on the GPU, and wired
@@ -210,7 +211,7 @@ export default function MercuryFlow({
                 receiveShadow
             >
                 <meshStandardMaterial
-                    color="#fff9ed"
+                    color={colorPalette.mercurySurface}
                     metalness={1}
                     roughness={0.095}
                     envMapIntensity={1.7}

@@ -1,6 +1,7 @@
 import { Environment, Lightformer } from "@react-three/drei";
 import { BackSide } from "three";
 import { MERCURY_BACKGROUND } from "./mercuryShaders";
+import colorPalette from "../../pages/index/colorPalette";
 
 export default function MercuryEnvironment({
     reducedDetail,
@@ -33,28 +34,28 @@ export default function MercuryEnvironment({
                 position={[-4, 5, 4]}
                 target={[0, 0, 0]}
                 scale={[8, 5]}
-                color="#fff8ed"
+                color={colorPalette.mercuryLightKey}
                 intensity={3.5}
             />
             <Lightformer
                 position={[1, 1, 7]}
                 target={[0, 0, 0]}
                 scale={[5, 7]}
-                color="#fffdf8"
+                color={colorPalette.mercuryLightFill}
                 intensity={2.5}
             />
             <Lightformer
                 position={[5, -3, 2]}
                 target={[0, 0, 0]}
                 scale={[5, 7]}
-                color="#e8d5b8"
+                color={colorPalette.mercuryLightBounce}
                 intensity={1.8}
             />
             <Lightformer
                 position={[-5, -1, -4]}
                 target={[0, 0, 0]}
                 scale={[1, 9]}
-                color="#fffaf0"
+                color={colorPalette.mercuryLightRim}
                 intensity={4}
             />
             {/* The blocks' front faces mirror toward world azimuth -19 deg,
@@ -69,21 +70,21 @@ export default function MercuryEnvironment({
                 position={[-7.0, -1.4, 2.3]}
                 target={[0, 0, 0]}
                 scale={[1.2, 2.5]}
-                color="#fffaf0"
+                color={colorPalette.mercuryLightRim}
                 intensity={3.5}
             />
             <Lightformer
                 position={[-6.3, -1.4, 3.9]}
                 target={[0, 0, 0]}
                 scale={[1.2, 2.5]}
-                color="#fffaf0"
+                color={colorPalette.mercuryLightRim}
                 intensity={3.5}
             />
             <Lightformer
                 position={[-1, 1, 5]}
                 target={[0, 0, 0]}
                 scale={[1.3, 5]}
-                color="#14120f"
+                color={colorPalette.mercuryLightFlag}
                 intensity={1}
             />
         </Environment>

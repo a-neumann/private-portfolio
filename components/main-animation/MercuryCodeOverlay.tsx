@@ -48,12 +48,12 @@ const styles = stylex.create({
         // A block can carry a deliberate blank line; with no text in it there is no
         // line box to give it height, so it would collapse and the gap be lost.
         minHeight: "1.45em",
-        color: colors.white,
-        backgroundColor: colors.ink,
+        color: colors.textHighContrast,
+        backgroundColor: colors.surfaceContrast,
     },
     activeLine: {
-        color: "#000",
-        backgroundColor: colors.white,
+        color: colors.textOnPageStrong,
+        backgroundColor: colors.surfaceCursor,
     },
 });
 

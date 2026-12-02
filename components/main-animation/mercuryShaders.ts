@@ -1,7 +1,8 @@
 import { type MeshStandardMaterial } from "three";
 import type { MercuryUniforms } from "./createMercuryUniforms";
+import colorPalette from "../../pages/index/colorPalette";
 
-export const MERCURY_BACKGROUND = "#d2ccc1";
+export const MERCURY_BACKGROUND = colorPalette.surfacePage;
 export const MERCURY_BLOCK_SIZE = 0.32;
 
 /**

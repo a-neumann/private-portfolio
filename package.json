@@ -7,13 +7,15 @@
         "dev": "vike dev",
         "generate:mercury": "bun scripts/generateMercuryImages.ts",
         "build": "vike build",
-        "preview": "vike build && vike preview"
+        "preview": "vike build && vike preview",
+        "typecheck": "tsc -p . --noEmit"
     },
     "dependencies": {
         "@hookform/resolvers": "^7.0.8",
         "@react-three/drei": "^10.7.9",
         "@react-three/fiber": "^9.8.2",
         "@stylexjs/stylex": "^0.19.2",
+        "colord": "^2.14.1",
         "lil-gui": "^0.21.0",
         "maath": "^0.10.8",
         "radix-ui": "^1.8.1",

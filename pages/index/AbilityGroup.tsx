@@ -27,7 +27,7 @@ const styles = stylex.create({
     },
     heading: {
         fontFamily: "Switzer, sans-serif",
-        color: colors.darkTextMuted,
+        color: colors.textOnSectionMuted,
         fontSize: "0.95rem",
         fontWeight: 300,
         marginTop: 0,
@@ -57,14 +57,14 @@ const styles = stylex.create({
         },
         backgroundColor: {
             default: "transparent",
-            [stylex.when.ancestor(":hover")]: colors.darkRaised,
-            [stylex.when.ancestor(":focus-within")]: colors.darkRaised,
+            [stylex.when.ancestor(":hover")]: colors.surfaceRaised,
+            [stylex.when.ancestor(":focus-within")]: colors.surfaceRaised,
         },
-        color: colors.darkText,
+        color: colors.textOnSection,
     },
     linkedItemText: {
         color: {
-            default: colors.darkText,
+            default: colors.textOnSection,
             [stylex.when.ancestor(":hover")]: colors.accent,
             [stylex.when.ancestor(":focus-within")]: colors.accent,
         },
@@ -83,7 +83,7 @@ const styles = stylex.create({
         transform: "translateX(-100%)",
         paddingRight: "0.6rem",
         color: colors.accent,
-        backgroundColor: colors.darkHover,
+        backgroundColor: colors.surfaceHover,
         fontSize: {
             default: "0.74rem",
             "@media (max-width: 700px)": "0.68rem",

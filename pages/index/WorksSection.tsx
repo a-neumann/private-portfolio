@@ -6,8 +6,8 @@ import WorkCard, { type WorkTag } from "./WorkCard";
 import { works } from "./works";
 
 const styles = stylex.create({
-    area: { backgroundColor: colors.cream, color: colors.dark },
-    title: { color: colors.dark },
+    area: { backgroundColor: colors.surfacePage, color: colors.textOnPage },
+    title: { color: colors.textOnPage },
     filter: {
         position: "sticky",
         top: "1rem",
@@ -18,8 +18,8 @@ const styles = stylex.create({
         gap: "0.75rem",
         padding: "0.5rem 0.75rem",
         marginBottom: "0.75rem",
-        backgroundColor: colors.dark,
-        color: colors.cream,
+        backgroundColor: colors.surfaceSection,
+        color: colors.textOnSectionStrong,
         fontSize: "0.78rem",
     },
     clear: {
@@ -48,7 +48,7 @@ const styles = stylex.create({
         left: "50%",
         borderLeftWidth: 1,
         borderLeftStyle: "dotted",
-        borderLeftColor: colors.workLine,
+        borderLeftColor: colors.borderWork,
         pointerEvents: "none",
         display: { default: "block", "@media (max-width: 700px)": "none" },
     },

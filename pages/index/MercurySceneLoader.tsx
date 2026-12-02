@@ -1,6 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { useMediaQuery } from "usehooks-ts";
 import { colors } from "./colors.stylex";
+import colorPalette from "./colorPalette";
 
 const styles = stylex.create({
     cover: {
@@ -9,7 +10,7 @@ const styles = stylex.create({
         zIndex: 0,
         overflow: "hidden",
         pointerEvents: "none",
-        backgroundColor: colors.cream,
+        backgroundColor: colors.surfacePage,
         opacity: 1,
         transitionProperty: "opacity, visibility",
         transitionDuration: "420ms",
@@ -38,7 +39,10 @@ export default function MercurySceneLoader({ ready }: { ready: boolean }) {
     });
 
     return (
-        <div {...stylex.props(styles.cover, ready && styles.ready)} aria-hidden="true">
+        <div
+            {...stylex.props(styles.cover, ready && styles.ready)}
+            aria-hidden="true"
+        >
             <svg {...stylex.props(styles.dots)} viewBox="0 0 600 600">
                 <defs>
                     <pattern
@@ -47,7 +51,12 @@ export default function MercurySceneLoader({ ready }: { ready: boolean }) {
                         height="7"
                         patternUnits="userSpaceOnUse"
                     >
-                        <circle cx="6" cy="6" r="1.1" fill="#24221f" />
+                        <circle
+                            cx="6"
+                            cy="6"
+                            r="1.1"
+                            fill={colorPalette.mercuryShadow}
+                        />
                     </pattern>
                     <radialGradient
                         id="mercury-loader-radius"
@@ -68,7 +77,11 @@ export default function MercurySceneLoader({ ready }: { ready: boolean }) {
                             />
                         )}
                         <stop offset="0" stopColor="#fff" stopOpacity="0.65" />
-                        <stop offset="0.55" stopColor="#fff" stopOpacity="0.5" />
+                        <stop
+                            offset="0.55"
+                            stopColor="#fff"
+                            stopOpacity="0.5"
+                        />
                         <stop offset="1" stopColor="#fff" stopOpacity="0" />
                     </radialGradient>
                     <mask

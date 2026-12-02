@@ -9,7 +9,7 @@ const styles = stylex.create({
         width: "100%",
         height: "clamp(120px, 18vw, 185px)",
         marginTop: "0.9rem",
-        backgroundColor: colors.darkTextMuted,
+        backgroundColor: colors.surfacePreviewPlaceholder,
         objectFit: "contain",
     },
 });

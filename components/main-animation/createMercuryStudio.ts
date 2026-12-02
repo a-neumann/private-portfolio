@@ -1,6 +1,7 @@
 import {
     BackSide,
     BufferAttribute,
+    Color,
     DoubleSide,
     Mesh,
     MeshBasicMaterial,
@@ -8,6 +9,7 @@ import {
     SphereGeometry,
     Vector3,
 } from "three";
+import colorPalette from "../../pages/index/colorPalette";
 
 /** A panel of the capture environment and where it sits relative to the shot. */
 export type MercuryStudioPanel = {
@@ -39,6 +41,12 @@ type StudioMesh = Mesh<SphereGeometry | PlaneGeometry, MeshBasicMaterial>;
  * flat core.
  */
 export default function createMercuryStudio(): MercuryStudioPanel[] {
+    const domeColor = new Color(colorPalette.mercuryEnvironment);
+    // Keep the authored brightness gradient while inheriting the palette's hue.
+    domeColor.multiplyScalar(
+        1 / Math.max(domeColor.r, domeColor.g, domeColor.b),
+    );
+    const keyColor = new Color(colorPalette.mercuryLightKey);
     const dome = new Mesh(
         new SphereGeometry(30, 32, 16),
         new MeshBasicMaterial({
@@ -50,7 +58,7 @@ export default function createMercuryStudio(): MercuryStudioPanel[] {
     paint(dome, (point) => {
         const height = point.y / 60 + 0.5;
         const value = 0.015 + 0.3 * height * height;
-        return [value, value, value * 1.1];
+        return [domeColor.r * value, domeColor.g * value, domeColor.b * value];
     });
     dome.layers.set(1);
 
@@ -68,7 +76,7 @@ export default function createMercuryStudio(): MercuryStudioPanel[] {
         const edge = Math.min(1, Math.hypot(across, up));
         const core = 1 - edge * edge * (3 - 2 * edge);
         const value = 0.06 + 1.1 * core;
-        return [value, value, value * 1.02];
+        return [keyColor.r * value, keyColor.g * value, keyColor.b * value];
     });
     key.layers.set(1);
 

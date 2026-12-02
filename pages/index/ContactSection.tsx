@@ -22,7 +22,7 @@ const styles = stylex.create({
         borderWidth: 1,
         borderStyle: "solid",
         borderColor: {
-            default: colors.darkBorder,
+            default: colors.borderSection,
             ":hover": "#b4c2c5",
             ":focus-visible": "#b4c2c5",
         },
@@ -33,7 +33,7 @@ const styles = stylex.create({
         textDecoration: "none",
         fontSize: "0.84rem",
         fontWeight: 400,
-        color: colors.darkText,
+        color: colors.textOnSection,
         transition: "border-color 180ms ease",
         "@media (prefers-reduced-motion: reduce)": {
             transitionDuration: "0ms",
@@ -42,7 +42,7 @@ const styles = stylex.create({
     socialLinkText: {
         position: "relative",
         zIndex: 1,
-        color: colors.cream,
+        color: colors.textOnSectionStrong,
         mixBlendMode: "difference",
     },
 });

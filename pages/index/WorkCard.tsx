@@ -27,7 +27,7 @@ const styles = stylex.create({
         position: "relative",
         minWidth: 0,
         minHeight: 50,
-        backgroundColor: colors.workCard,
+        backgroundColor: colors.surfaceWorkCard,
         fontSize: "0.8rem",
         lineHeight: 1.35,
         clipPath: "inset(0 0 0 0)",
@@ -39,7 +39,7 @@ const styles = stylex.create({
     collapsedCard: {
         position: "relative",
         height: collapsedCardHeight,
-        backgroundColor: colors.workCard,
+        backgroundColor: colors.surfaceWorkCard,
         opacity: 0.25,
     },
     collapsedRightCard: {
@@ -73,7 +73,7 @@ const styles = stylex.create({
     },
     collapsedMarker: {
         height: collapsedCardHeight,
-        backgroundColor: colors.ink,
+        backgroundColor: colors.surfaceContrast,
     },
     date: {
         height: 50,
@@ -81,8 +81,8 @@ const styles = stylex.create({
         flexDirection: "column",
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: colors.dark,
-        color: colors.cream,
+        backgroundColor: colors.surfaceSection,
+        color: colors.textOnSectionStrong,
         fontWeight: 400,
         lineHeight: 1.15,
     },
@@ -124,7 +124,7 @@ const styles = stylex.create({
     tags: {
         flexBasis: "100%",
         textAlign: "left",
-        color: colors.workTextMuted,
+        color: colors.textWorkMuted,
     },
 });
 

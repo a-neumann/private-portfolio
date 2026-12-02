@@ -13,6 +13,7 @@ import {
 } from "three";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import type { MercuryUniforms } from "./createMercuryUniforms";
+import colorPalette from "../../pages/index/colorPalette";
 import {
     mercuryShadowFragmentShader,
     mercuryShadowVertexShader,
@@ -48,6 +49,7 @@ const blurFragmentShader = /* glsl */ `
 
 const dotsFragmentShader = /* glsl */ `
     uniform sampler2D uMask;
+    uniform vec3 uColor;
     uniform vec2 uResolution;
     uniform vec2 uOffset;
     uniform float uSpacing;
@@ -76,7 +78,8 @@ const dotsFragmentShader = /* glsl */ `
         // Only opacity varies: every dot keeps the same position and radius.
         float variation = mix(0.35, 1.0, hash(cell));
         float alpha = disk * coverage * variation * uOpacity;
-        gl_FragColor = vec4(vec3(0.12, 0.115, 0.105), alpha);
+        gl_FragColor = vec4(uColor, alpha);
+        #include <colorspace_fragment>
     }
 `;
 
@@ -143,6 +146,7 @@ export default function MercuryShadow({
         const quad = new FullScreenQuad(blur);
         const dots = new ShaderMaterial({
             uniforms: {
+                uColor: { value: new Color(colorPalette.mercuryShadow) },
                 uMask: { value: blurred.texture },
                 uResolution: { value: new Vector2() },
                 uOffset: { value: new Vector2() },

@@ -14,7 +14,7 @@ export const sectionStyles = stylex.create({
         borderWidth: 0,
     },
     contentSection: {
-        backgroundColor: colors.dark,
+        backgroundColor: colors.surfaceSection,
         minHeight: "100dvh",
         padding: {
             default: "clamp(3.5rem, 7vw, 5.5rem) 8% 3rem",
@@ -49,12 +49,12 @@ export const sectionStyles = stylex.create({
             "@media (max-width: 700px)": "2.4rem",
         },
         marginLeft: 0,
-        color: colors.cream,
+        color: colors.textOnSectionStrong,
         letterSpacing: "0em",
     },
     sectionBar: {
         margin: 0,
-        color: colors.cream,
+        color: colors.textOnSectionStrong,
         fontFamily: "Switzer, sans-serif",
         fontSize: "1.25rem",
         fontWeight: 300,
