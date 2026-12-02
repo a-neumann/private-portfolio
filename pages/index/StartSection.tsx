@@ -24,11 +24,21 @@ const styles = stylex.create({
     hero: {
         height: "100dvh",
         position: "relative",
+        isolation: "isolate",
         overflow: "hidden",
         backgroundColor: colors.surfacePage,
         color: colors.textOnPageStrong,
         scrollSnapAlign: "start",
         scrollSnapStop: "normal",
+        "::after": {
+            content: '""',
+            position: "absolute",
+            inset: 0,
+            zIndex: 0,
+            pointerEvents: "none",
+            backgroundImage: `radial-gradient(ellipse at 50% 45%, transparent 45%, ${colors.surfaceContrast} 100%)`,
+            opacity: 0.25,
+        },
     },
     content: {
         position: "absolute",

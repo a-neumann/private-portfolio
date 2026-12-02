@@ -6,7 +6,7 @@ extend([mixPlugin]);
 
 const textOnPageStrong = colord("#111111");
 const textHighContrast = colord("#ffffff");
-const surfacePage = colord("#d2ccc1");
+const surfacePage = colord("#d6d6d6");
 const accent = colord("#47ff6c");
 const surfaceSection = textOnPageStrong.mix(textHighContrast, 0.06, "rgb");
 const surfaceRaised = surfaceSection.mix(textHighContrast, 0.05, "rgb");
