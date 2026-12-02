@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { colors } from "./colors.stylex";
 import SectionNav from "./SectionNav";
 import { sectionStyles } from "./sectionStyles";
-import WorkCard, { type WorkTag } from "./WorkCard";
+import WorkCard from "./WorkCard";
 import { works } from "./works";
 
 const styles = stylex.create({
@@ -56,9 +56,11 @@ const styles = stylex.create({
 
 export default function WorksSection({
     selectedTag,
+    onSelectTag,
     onClearTag,
 }: {
-    selectedTag?: WorkTag;
+    selectedTag?: string;
+    onSelectTag: (tag: string) => void;
     onClearTag: () => void;
 }) {
     return (
@@ -77,7 +79,7 @@ export default function WorksSection({
                 </h2>
                 {selectedTag && (
                     <div {...stylex.props(styles.filter)}>
-                        <span role="status">where: {selectedTag.slice(1)}</span>
+                        <span role="status">where: {selectedTag}</span>
                         <button
                             {...stylex.props(styles.clear)}
                             type="button"
@@ -98,6 +100,7 @@ export default function WorksSection({
                             work={work}
                             index={index}
                             key={work.description}
+                            onSelectTag={onSelectTag}
                             collapsed={
                                 selectedTag !== undefined &&
                                 !work.tags.includes(selectedTag)

@@ -2,7 +2,6 @@ import * as stylex from "@stylexjs/stylex";
 import AbilityGroup, { type AbilityGroupData } from "./AbilityGroup";
 import SectionNav from "./SectionNav";
 import { sectionStyles } from "./sectionStyles";
-import type { WorkTag } from "./WorkCard";
 
 const abilities: AbilityGroupData[] = [
     {
@@ -11,31 +10,31 @@ const abilities: AbilityGroupData[] = [
             {
                 heading: "daily basis",
                 items: [
-                    ["TypeScript + React", "#frontend"],
-                    ["Node or Python backends", "#backend"],
-                    ["OOP / software architecture design", "#architecture"],
-                    ["Clean Code / Clean Architecture", "#architecture"],
-                    ["Testing e2e, unit", "#testing"],
-                    ["GitHub / CI", "#devops"],
-                    ["HTML / CSS / CSS-in-JS / browser APIs", "#frontend"],
-                    ["REST / GraphQL / RPC", "#APIs"],
-                    ["Ethereum / Crypto / Web3 / Ethers / Wagmi", "#crypto"],
-                    ["Three.js", "#threejs"],
-                    ["Security / OWASP", "#auth"],
+                    ["TypeScript + React", "frontend"],
+                    ["Node or Python backends", "backend"],
+                    ["OOP / software architecture design", "architecture"],
+                    ["Clean Code / Clean Architecture", "architecture"],
+                    ["Testing e2e, unit", "testing"],
+                    ["GitHub / CI", "devops"],
+                    ["HTML / CSS / CSS-in-JS / browser APIs", "frontend"],
+                    ["REST / GraphQL / RPC", "APIs"],
+                    ["Ethereum / Crypto / Web3 / Ethers / Wagmi", "crypto"],
+                    ["Three.js", "threejs"],
+                    ["Security / OWASP", "auth"],
                     ["Docker / Linux / terminal"],
-                    ["AI engineering, research, vibeworking", "#ai"],
-                    ["SQL and NoSQL Databases / KV caches", "#backend"],
+                    ["AI engineering, research, vibeworking", "ai"],
+                    ["SQL and NoSQL Databases / KV caches", "backend"],
                     ["OrbitDB / IPFS / IPLD"],
                 ],
             },
             {
                 heading: "familiar with",
                 items: [
-                    ["agentic systems development", "#agents"],
+                    ["agentic systems development", "agents"],
                     ["pentesting / hacking"],
-                    ["K8s / GCloud / Serverless", "#devops"],
-                    ["RAG and vector databases", "#agents"],
-                    ["Elasticsearch", "#backend"],
+                    ["K8s / GCloud / Serverless", "devops"],
+                    ["RAG and vector databases", "agents"],
+                    ["Elasticsearch", "backend"],
                     ["Rust (just learning)"],
                 ],
             },
@@ -47,18 +46,18 @@ const abilities: AbilityGroupData[] = [
             {
                 heading: "daily basis",
                 items: [
-                    ["Design theory", "#ux-design"],
-                    ["Typography", "#ux-design"],
-                    ["UX design", "#ux-design"],
-                    ["Product thinking", "#product"],
-                    ["Creative prototyping", "#product"],
+                    ["Design theory", "ux-design"],
+                    ["Typography", "ux-design"],
+                    ["UX design", "ux-design"],
+                    ["Product thinking", "product"],
+                    ["Creative prototyping", "product"],
                     ["Branding / CD"],
-                    ["Figma", "#ux-design"],
+                    ["Figma", "ux-design"],
                     ["Adobe PS / ID / AI"],
                     ["Print / layout design"],
                     ["Generative models"],
-                    ["Component libraries / MUI", "#design-systems"],
-                    ["Design tokens / systems", "#design-systems"],
+                    ["Component libraries / MUI", "design-systems"],
+                    ["Design tokens / systems", "design-systems"],
                 ],
             },
             {
@@ -78,10 +77,10 @@ const abilities: AbilityGroupData[] = [
             {
                 heading: "daily basis",
                 items: [
-                    ["Team leadership", "#leadership"],
-                    ["Scrum / Kanban", "#agile"],
-                    ["Creativity / conceptual thinking", "#product"],
-                    ["High performance teams", "#agile"],
+                    ["Team leadership", "leadership"],
+                    ["Scrum / Kanban", "agile"],
+                    ["Creativity / conceptual thinking", "product"],
+                    ["High performance teams", "agile"],
                     ["Economic thinking"],
                 ],
             },
@@ -112,7 +111,7 @@ const styles = stylex.create({
 export default function AbilitiesSection({
     onSelectTag,
 }: {
-    onSelectTag: (tag: WorkTag) => void;
+    onSelectTag: (tag: string) => void;
 }) {
     return (
         <section

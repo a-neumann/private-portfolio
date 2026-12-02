@@ -2,11 +2,10 @@ import * as stylex from "@stylexjs/stylex";
 import { useIntersectionObserver } from "usehooks-ts";
 import { colors } from "./colors.stylex";
 import { sectionStyles } from "./sectionStyles";
-import type { WorkTag } from "./WorkCard";
 
 export type AbilityGroupData = {
     name: string;
-    columns: { heading: string; items: [name: string, tag?: WorkTag][] }[];
+    columns: { heading: string; items: [name: string, tag?: string][] }[];
 };
 
 const typeItem = stylex.keyframes({
@@ -108,7 +107,7 @@ function AbilityColumn({
     onSelectTag,
 }: {
     column: AbilityGroupData["columns"][number];
-    onSelectTag: (tag: WorkTag) => void;
+    onSelectTag: (tag: string) => void;
 }) {
     const { ref, isIntersecting } = useIntersectionObserver({
         rootMargin: "0px 0px -10% 0px",
@@ -127,7 +126,7 @@ function AbilityColumn({
                         <span
                             {...stylex.props(
                                 styles.itemText,
-                                tag && styles.linkedItemText,
+                                tag ? styles.linkedItemText : undefined,
                                 isIntersecting && styles.revealedText,
                             )}
                             style={{
@@ -160,7 +159,7 @@ export default function AbilityGroup({
     onSelectTag,
 }: {
     group: AbilityGroupData;
-    onSelectTag: (tag: WorkTag) => void;
+    onSelectTag: (tag: string) => void;
 }) {
     return (
         <div>

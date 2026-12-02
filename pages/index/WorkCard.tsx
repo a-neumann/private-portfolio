@@ -3,13 +3,11 @@ import { useIntersectionObserver } from "usehooks-ts";
 import { colors } from "./colors.stylex";
 import WorkPreview, { type WorkImage } from "./WorkPreview";
 
-export type WorkTag = `#${string}`;
-
 export type Work = {
     description: string;
     date?: `${number}-${number}` | `${number}-${number}-${number}`;
     organization?: string;
-    tags: WorkTag[];
+    tags: string[];
     preview?: WorkImage;
     links?: { href: string; label: string }[];
 };
@@ -126,16 +124,31 @@ const styles = stylex.create({
         textAlign: "left",
         color: colors.textWorkMuted,
     },
+    tag: {
+        borderWidth: 0,
+        padding: 0,
+        color: "inherit",
+        backgroundColor: "transparent",
+        font: "inherit",
+        cursor: "pointer",
+        textDecoration: {
+            default: "none",
+            ":hover": "underline",
+            ":focus-visible": "underline",
+        },
+    },
 });
 
 export default function WorkCard({
     work,
     index,
     collapsed,
+    onSelectTag,
 }: {
     work: Work;
     index: number;
     collapsed: boolean;
+    onSelectTag: (tag: string) => void;
 }) {
     const left = index % 2 === 0;
     const { ref, isIntersecting } = useIntersectionObserver({
@@ -209,7 +222,19 @@ export default function WorkCard({
                         </a>
                     ))}
                     <span {...stylex.props(styles.tags)}>
-                        {work.tags.join(" ")}
+                        {work.tags.map((tag, tagIndex) => (
+                            <span key={tag}>
+                                {tagIndex > 0 && " | "}
+                                <button
+                                    {...stylex.props(styles.tag)}
+                                    type="button"
+                                    onClick={() => onSelectTag(tag)}
+                                    aria-label={`Show works tagged ${tag}`}
+                                >
+                                    {tag}
+                                </button>
+                            </span>
+                        ))}
                     </span>
                 </div>
                 {preview && <WorkPreview image={preview} />}
