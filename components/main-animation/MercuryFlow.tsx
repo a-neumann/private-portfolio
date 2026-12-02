@@ -37,49 +37,49 @@ export default function MercuryFlow({
     codeAnchor,
     onReady,
     sections,
-    blockDensity = 0.2,
-    blockLife = 2,
-    flowSpeed = 1,
-    waveAmp = 1,
-    pullWobble = 0.65,
-    pullRadius = 2.2,
-    pullStretch = 0.8,
-    pointerResetSpeed = 1,
-    blockBevel = 0.25,
-    twist = 0,
-    resolution = 1,
-    wireframe = false,
-    shadowOpacity = 0.8,
-    shadowSoftness = 22,
-    shadowSpacing = 5,
-    shadowOffset = 28,
-    dissolveStrength = 1,
-    dissolveSize = 6,
+    blockDensity,
+    blockLife,
+    flowSpeed,
+    waveAmp,
+    pullWobble,
+    pullRadius,
+    pullStretch,
+    pointerResetSpeed,
+    blockBevel,
+    twist,
+    resolution,
+    wireframe,
+    shadowOpacity,
+    shadowSoftness,
+    shadowSpacing,
+    shadowOffset,
+    dissolveStrength,
+    dissolveSize,
 }: {
     /** Filled in with a function that says where the ribbon is on screen. */
     codeAnchor?: RefObject<MercuryCodeAnchor | null>;
     onReady?: () => void;
     sections: MercurySectionSettings;
-    blockDensity?: number;
-    blockLife?: number;
-    flowSpeed?: number;
-    waveAmp?: number;
+    blockDensity: number;
+    blockLife: number;
+    flowSpeed: number;
+    waveAmp: number;
     // Touch response: how long the ribbon rings after being let go, how wide a
     // region of it a grab owns, and how far that region trails the cursor.
-    pullWobble?: number;
-    pullRadius?: number;
-    pullStretch?: number;
-    pointerResetSpeed?: number;
-    blockBevel?: number;
-    twist?: number;
-    resolution?: number;
-    wireframe?: boolean;
-    shadowOpacity?: number;
-    shadowSoftness?: number;
-    shadowSpacing?: number;
-    shadowOffset?: number;
-    dissolveStrength?: number;
-    dissolveSize?: number;
+    pullWobble: number;
+    pullRadius: number;
+    pullStretch: number;
+    pointerResetSpeed: number;
+    blockBevel: number;
+    twist: number;
+    resolution: number;
+    wireframe: boolean;
+    shadowOpacity: number;
+    shadowSoftness: number;
+    shadowSpacing: number;
+    shadowOffset: number;
+    dissolveStrength: number;
+    dissolveSize: number;
 }) {
     const { viewport, size, camera } = useThree();
     const portrait = viewport.width < viewport.height * 0.8;

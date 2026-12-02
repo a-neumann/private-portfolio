@@ -32,6 +32,7 @@ export type MercurySettings = {
     dissolveSize: number;
 } & MercurySectionSettings;
 
+/** Scene defaults live here; child components receive their settings explicitly. */
 export default function createMercurySettings(): MercurySettings {
     return {
         blockDensity: 0.12,

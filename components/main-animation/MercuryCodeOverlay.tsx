@@ -79,17 +79,17 @@ type Props = {
     /** Keep mobile panels below this element. */
     clearAbove?: RefObject<HTMLElement | null>;
     /** Panel width in characters. Longer lines are clipped, as in a terminal. */
-    columns?: number;
+    columns: number;
     /** Text size, as a multiple of ten pixels. */
-    scale?: number;
+    scale: number;
     /** Characters a second while typing. */
-    speed?: number;
+    speed: number;
     /** Seconds a finished panel sits on screen before it fades. */
-    hold?: number;
+    hold: number;
     /** Seconds the fade in and out takes. */
-    fade?: number;
+    fade: number;
     /** Seconds of bare screen between panels. */
-    gap?: number;
+    gap: number;
 };
 
 /**
@@ -111,12 +111,12 @@ type Props = {
 export default function MercuryCodeOverlay({
     anchor,
     clearAbove,
-    columns = 52,
-    scale = 1,
-    speed = 26,
-    hold = 2.4,
-    fade = 0.24,
-    gap = 4,
+    columns,
+    scale,
+    speed,
+    hold,
+    fade,
+    gap,
 }: Props) {
     const box = useRef<HTMLDivElement>(null);
     const reduced = useReducedMotion();

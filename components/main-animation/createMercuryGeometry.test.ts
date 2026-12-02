@@ -11,7 +11,7 @@ import createMercuryVolume, {
 const volume = createMercuryVolume();
 
 test("the liquid is a closed, outward-wound solid with finite attributes", () => {
-    const geometry = createMercuryGeometry(volume);
+    const geometry = createMercuryGeometry(volume, 1);
     try {
         const index = geometry.getIndex();
         assert(index);

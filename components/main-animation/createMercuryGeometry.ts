@@ -3,7 +3,7 @@ import type { MercuryVolume } from "./createMercuryVolume";
 
 export default function createMercuryGeometry(
     volume: MercuryVolume,
-    resolution = 1,
+    resolution: number,
 ) {
     const lengthSegments = Math.max(16, Math.round(256 * resolution));
     const ringSegments = Math.max(8, Math.round(64 * resolution));

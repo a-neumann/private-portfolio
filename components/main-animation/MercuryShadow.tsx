@@ -87,10 +87,10 @@ type Props = {
     source: RefObject<Mesh | null>;
     geometry: BufferGeometry;
     uniforms: MercuryUniforms;
-    opacity?: number;
-    softness?: number;
-    spacing?: number;
-    offset?: number;
+    opacity: number;
+    softness: number;
+    spacing: number;
+    offset: number;
 };
 
 /** A screen-aligned dot lattice, revealed by a blurred live silhouette. */
@@ -98,10 +98,10 @@ export default function MercuryShadow({
     source,
     geometry,
     uniforms,
-    opacity = 0.8,
-    softness = 22,
-    spacing = 5,
-    offset = 28,
+    opacity,
+    softness,
+    spacing,
+    offset,
 }: Props) {
     const { size } = useThree();
     // Coverage is deliberately lower resolution; the final dots stay sharp at

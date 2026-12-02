@@ -106,7 +106,7 @@ export default function MercuryScene({
                     orthographic
                     camera={{
                         position: [0, 0, 20],
-                        zoom: 70,
+                        zoom: settings.zoom,
                         near: 0.1,
                         far: 100,
                     }}

@@ -1,4 +1,5 @@
 import { type IUniform, type Texture, Vector2, Vector3, Vector4 } from "three";
+import createMercurySettings from "./createMercurySettings";
 
 /**
  * Every uniform the mercury shaders declare, in one object.
@@ -39,23 +40,24 @@ export default function createMercuryUniforms(
     pointer: Vector3,
     dissolvePosition: number,
 ): MercuryUniforms {
+    const settings = createMercurySettings();
     return {
         uTime: { value: 0 },
         uBlockTime: { value: 0 },
-        uBlocks: { value: 0 },
-        uWave: { value: 0 },
-        uBlockLife: { value: 0 },
+        uBlocks: { value: settings.blockDensity },
+        uWave: { value: settings.waveAmp },
+        uBlockLife: { value: settings.blockLife },
         uPointer: { value: pointer },
         uDissolvePosition: { value: dissolvePosition },
-        uDissolveStrength: { value: 1 },
-        uDissolveSize: { value: 6 },
+        uDissolveStrength: { value: settings.dissolveStrength },
+        uDissolveSize: { value: settings.dissolveSize },
         uDissolveMask: { value: null },
         uResolution: { value: new Vector2(1, 1) },
         uPixelRatio: { value: 1 },
         uGrab: { value: new Vector3() },
         uPull: { value: new Vector3() },
         uTouch: { value: new Vector4() },
-        uPullRadius: { value: 0 },
-        uPullStretch: { value: 0 },
+        uPullRadius: { value: settings.pullRadius },
+        uPullStretch: { value: settings.pullStretch },
     };
 }
