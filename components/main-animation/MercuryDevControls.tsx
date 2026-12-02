@@ -1,11 +1,22 @@
 import GUI from "lil-gui";
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import * as stylex from "@stylexjs/stylex";
 import type { MercurySettings } from "./createMercurySettings";
 import { mercurySections } from "./createMercuryVolume";
 
 const styles = stylex.create({
-    container: { position: "fixed", top: "1rem", right: "1rem", zIndex: 1 },
+    container: {
+        position: "fixed",
+        top: "max(1rem, env(safe-area-inset-top))",
+        right: "max(1rem, env(safe-area-inset-right))",
+        zIndex: 2147483647,
+        width: "min(245px, calc(100vw - 2rem))",
+        maxHeight:
+            "calc(100dvh - max(1rem, env(safe-area-inset-top)) - max(1rem, env(safe-area-inset-bottom)))",
+        overflowY: "auto",
+        overscrollBehavior: "contain",
+    },
 });
 
 // Development-only lil-gui panel. The GUI owns a mutable copy of the
@@ -26,6 +37,7 @@ export default function MercuryDevControls({
     useEffect(() => {
         if (!container.current) return;
         const gui = new GUI({ container: container.current, title: "Mercury" });
+        gui.domElement.style.width = "100%";
         const sync = () => onChangeRef.current({ ...params });
         gui.add(params, "blockDensity", 0, 1, 0.01).onChange(sync);
         gui.add(params, "blockLife", 0.5, 5, 0.1).onChange(sync);
@@ -91,5 +103,8 @@ export default function MercuryDevControls({
         return () => gui.destroy();
     }, [params]);
 
-    return <div ref={container} {...stylex.props(styles.container)} />;
+    return createPortal(
+        <div ref={container} {...stylex.props(styles.container)} />,
+        document.body,
+    );
 }
