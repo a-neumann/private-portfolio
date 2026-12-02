@@ -73,13 +73,16 @@ export default function MercuryHero({
             cpuPerformance?: number;
             deviceMemory?: number;
         };
+    // Privacy browsers can mask desktop memory and CPU counts. Only use these
+    // hints for touch devices; let desktop browsers attempt WebGL.
     const lowMemory =
-        deviceMemory !== undefined && deviceMemory <= (touchDevice ? 2 : 4);
+        touchDevice && deviceMemory !== undefined && deviceMemory <= 2;
     const lowCpu =
-        cpuPerformance === 1 ||
-        (!cpuPerformance &&
-            hardwareConcurrency > 0 &&
-            hardwareConcurrency <= 4);
+        touchDevice &&
+        (cpuPerformance === 1 ||
+            (!cpuPerformance &&
+                hardwareConcurrency > 0 &&
+                hardwareConcurrency <= 4));
     const reducedDetail =
         touchDevice &&
         ((deviceMemory !== undefined && deviceMemory <= 4) ||
