@@ -6,9 +6,9 @@ import vikeReact from "vike-react/config";
 
 const config: Config = {
     // https://vike.dev/head-tags
-    title: "Andy — Product Engineer & Creative Developer",
+    title: "Andy's freelance portfolio",
     description:
-        "Andy is a product engineer and creative developer building digital experiences with intent.",
+        "Product engineer, fullstack developer and digital alchemist. Let's build something with intent",
 
     extends: [vikeReact],
     prerender: true,

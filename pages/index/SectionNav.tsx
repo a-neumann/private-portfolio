@@ -59,8 +59,6 @@ const styles = stylex.create({
     },
     linkActive: { textDecoration: "underline" },
     imprintLink: {
-        order: { default: -1, "@media (max-width: 700px)": 0 },
-        marginInlineEnd: { default: "auto", "@media (max-width: 700px)": 0 },
         color: {
             default: "color-mix(in srgb, currentColor 68%, transparent)",
             ":hover": "inherit",
@@ -72,6 +70,19 @@ const styles = stylex.create({
             ":focus-visible": "underline",
         },
         textUnderlineOffset: "0.25em",
+    },
+    desktopImprintLink: {
+        display: {
+            default: "inline-block",
+            "@media (max-width: 700px)": "none",
+        },
+        marginInlineEnd: "auto",
+    },
+    mobileImprintLink: {
+        display: {
+            default: "none",
+            "@media (max-width: 700px)": "inline-block",
+        },
     },
     fill: {
         position: "absolute",
@@ -92,6 +103,22 @@ const styles = stylex.create({
     },
 });
 
+function ImprintLink({ desktop = false }: { desktop?: boolean }) {
+    return (
+        <a
+            {...stylex.props(
+                styles.link,
+                styles.imprintLink,
+                desktop ? styles.desktopImprintLink : styles.mobileImprintLink,
+            )}
+            href="/impressum"
+            data-vike="false"
+        >
+            imprint
+        </a>
+    );
+}
+
 export default function SectionNav({
     active,
 }: {
@@ -100,8 +127,13 @@ export default function SectionNav({
     return (
         <nav
             {...stylex.props(styles.nav, active ? styles.section : styles.hero)}
-            aria-label="Portfolio sections"
+            aria-label={
+                active === "contact"
+                    ? "Portfolio sections and imprint"
+                    : "Portfolio sections"
+            }
         >
+            {active === "contact" && <ImprintLink desktop />}
             <a
                 {...stylex.props(styles.link, stylex.defaultMarker())}
                 href="#abilities"
@@ -147,15 +179,7 @@ export default function SectionNav({
                     contact me
                 </span>
             </a>
-            {active === "contact" && (
-                <a
-                    {...stylex.props(styles.link, styles.imprintLink)}
-                    href="/impressum"
-                    data-vike="false"
-                >
-                    imprint
-                </a>
-            )}
+            {active === "contact" && <ImprintLink />}
         </nav>
     );
 }

@@ -1,9 +1,12 @@
-import logoUrl from "../assets/logo.svg";
-
 export function Head() {
     return (
         <>
-            <link rel="icon" href={logoUrl} />
+            <link
+                rel="icon"
+                type="image/png"
+                sizes="64x64"
+                href="/favicon.png"
+            />
             <link
                 rel="preload"
                 href="/fonts/Switzer-Light.woff2"

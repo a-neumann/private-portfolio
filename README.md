@@ -6,12 +6,19 @@ bun create vike@latest --react
 
 ## Contents
 
+- [Sharing preview](#sharing-preview)
 - [Mercury fallback images](#mercury-fallback-images)
 - [Vike](#vike)
   - [Plus files](#plus-files)
   - [Routing](#routing)
   - [SSR](#ssr)
   - [HTML Streaming](#html-streaming)
+
+## Sharing preview
+
+Set `VITE_SITE_URL` to the public site URL (including `https://`) when building so
+the sharing tags use absolute URLs. Replace `public/social-preview.png` with the
+final 1200 × 630 PNG and update its alt text in `pages/index/+Head.tsx`.
 
 ## Mercury fallback images
 

@@ -43,22 +43,31 @@ const styles = stylex.create({
 
 export default function Page() {
     return (
-        <main {...stylex.props(sectionStyles.contentSection)}>
+        <main
+            {...stylex.props(sectionStyles.contentSection)}
+            aria-labelledby="impressum-title"
+        >
             <div {...stylex.props(sectionStyles.sectionInner)}>
-                <h1 {...stylex.props(sectionStyles.sectionTitle)} lang="de">
+                <h1
+                    {...stylex.props(sectionStyles.sectionTitle)}
+                    id="impressum-title"
+                    lang="de"
+                >
                     Impressum
                 </h1>
                 <address {...stylex.props(styles.details)}>
-                    <p {...stylex.props(styles.identity)}>
+                    <p {...stylex.props(styles.identity)} lang="de">
                         {name}
                         <br />
                         {occupation}
                     </p>
-                    {street}
-                    <br />
-                    {city}
-                    <br />
-                    {country}
+                    <span lang="de">
+                        {street}
+                        <br />
+                        {city}
+                        <br />
+                        {country}
+                    </span>
                     <br />
                     <a {...stylex.props(styles.email)} href={`mailto:${email}`}>
                         {email}
