@@ -47,10 +47,6 @@ const styles = stylex.create({
             ":hover": colors.textOnPageStrong,
             ":focus-visible": colors.textOnPageStrong,
         },
-        transition: "color 160ms ease-out",
-        "@media (prefers-reduced-motion: reduce)": {
-            transitionDuration: "0ms",
-        },
     },
     linkText: {
         position: "relative",
@@ -90,13 +86,21 @@ const styles = stylex.create({
         zIndex: 0,
         backgroundColor: colors.accent,
         pointerEvents: "none",
+        opacity: {
+            default: 0,
+            [stylex.when.ancestor(":hover")]: 1,
+            [stylex.when.ancestor(":focus-visible")]: 1,
+        },
         transformOrigin: "left center",
         transform: {
             default: "scaleX(0)",
             [stylex.when.ancestor(":hover")]: "scaleX(1)",
             [stylex.when.ancestor(":focus-visible")]: "scaleX(1)",
         },
-        transition: "transform 160ms ease-out",
+        transition: {
+            default: "none",
+            [stylex.when.ancestor(":hover")]: "transform 160ms ease-out",
+        },
         "@media (prefers-reduced-motion: reduce)": {
             transitionDuration: "0ms",
         },
