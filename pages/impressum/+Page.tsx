@@ -32,6 +32,14 @@ const styles = stylex.create({
         overflowWrap: "anywhere",
         textUnderlineOffset: "0.25em",
     },
+    privacy: {
+        maxWidth: "55rem",
+        marginTop: "4rem",
+        fontSize: "0.85rem",
+        lineHeight: 1.65,
+    },
+    privacyHeading: { fontSize: "1.5rem", fontWeight: 300 },
+    subsectionHeading: { fontSize: "1rem", marginTop: "2rem" },
     back: {
         alignSelf: "flex-end",
         marginTop: "auto",
@@ -73,6 +81,105 @@ export default function Page() {
                         {email}
                     </a>
                 </address>
+                <section
+                    {...stylex.props(styles.privacy)}
+                    id="datenschutz"
+                    lang="de"
+                >
+                    <h2 {...stylex.props(styles.privacyHeading)}>
+                        Datenschutzerklärung
+                    </h2>
+                    <h3 {...stylex.props(styles.subsectionHeading)}>
+                        Verantwortlicher
+                    </h3>
+                    <p>
+                        Verantwortlich für die Verarbeitung personenbezogener
+                        Daten auf dieser Website ist {name}, {street}, {city},{" "}
+                        {country}. Kontakt:{" "}
+                        <a href={`mailto:${email}`}>{email}</a>.
+                    </p>
+                    <h3 {...stylex.props(styles.subsectionHeading)}>
+                        Hosting und Serverzugriffe
+                    </h3>
+                    <p>
+                        Die Website wird über GitHub Pages bereitgestellt. Beim
+                        Besuch protokolliert GitHub die IP-Adresse aus
+                        Sicherheitsgründen. Dabei können weitere technische
+                        Zugriffsdaten anfallen. Die Verarbeitung dient der
+                        Bereitstellung und Sicherheit der Website und erfolgt
+                        auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Das
+                        berechtigte Interesse liegt im sicheren und
+                        zuverlässigen Betrieb der Website. Weitere
+                        Informationen, auch zur Speicherdauer, stehen in der{" "}
+                        <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">
+                            Datenschutzerklärung von GitHub
+                        </a>
+                        . GitHub ist ein Anbieter mit Sitz in den USA; eine
+                        Verarbeitung dort ist möglich. Die für den konkreten
+                        Einsatz geltende Grundlage für Drittlandübermittlungen
+                        ist vor der Veröffentlichung zu prüfen.
+                    </p>
+                    <h3 {...stylex.props(styles.subsectionHeading)}>
+                        Kontaktaufnahme
+                    </h3>
+                    <p>
+                        Wenn Sie das Kontaktformular nutzen, verarbeite ich
+                        Ihren Namen, Ihre Kontaktdaten, gegebenenfalls Ihr
+                        Unternehmen, Ihr Anliegen und die ausgewählte Art der
+                        Anfrage, um diese zu bearbeiten und zu beantworten. Die
+                        Angabe des Unternehmens ist freiwillig; die übrigen
+                        Angaben sind für die Bearbeitung über das Formular
+                        erforderlich. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b
+                        DSGVO, soweit Ihre Anfrage auf einen Vertrag oder
+                        vorvertragliche Maßnahmen gerichtet ist, ansonsten Art.
+                        6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse ist
+                        die Bearbeitung eingehender Anfragen. Bei einer
+                        Kontaktaufnahme per E-Mail gilt dies entsprechend für
+                        die übermittelten Daten.
+                    </p>
+                    <p>
+                        Die Anfrage wird über den vorgesehenen Dienst bei
+                        Scaleway SAS, Frankreich, per E-Mail an mein Postfach
+                        bei Infomaniak Network SA, Schweiz, übermittelt. Für die
+                        Schweiz besteht ein Angemessenheitsbeschluss der
+                        Europäischen Kommission. Die Anfrage wird für ihre
+                        Bearbeitung und gegebenenfalls für die anschließende
+                        Vertragsdurchführung aufbewahrt; gesetzliche
+                        Aufbewahrungspflichten bleiben unberührt. Die konkreten
+                        Löschfristen und Einstellungen der beteiligten Dienste
+                        müssen vor Inbetriebnahme festgelegt werden.
+                    </p>
+                    <h3 {...stylex.props(styles.subsectionHeading)}>
+                        Schutz vor automatisierten Anfragen
+                    </h3>
+                    <p>
+                        Das Kontaktformular verwendet die selbst betriebene
+                        Software ALTCHA. Ihr Browser löst eine Rechenaufgabe und
+                        ruft dafür eine Aufgabe vom Kontaktserver ab. Dabei
+                        werden technisch notwendige Verbindungsdaten,
+                        insbesondere die IP-Adresse, an den Server übermittelt.
+                        Dies dient dem Schutz vor automatisiertem Missbrauch und
+                        erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO;
+                        mein berechtigtes Interesse ist der sichere Betrieb des
+                        Kontaktformulars. Die Aufgabe ist fünf Minuten gültig.
+                        Eine Übermittlung an einen externen CAPTCHA-Dienst
+                        erfolgt durch diese Einbindung nicht.
+                    </p>
+                    <h3 {...stylex.props(styles.subsectionHeading)}>
+                        Ihre Rechte
+                    </h3>
+                    <p>
+                        Sie haben nach Maßgabe der DSGVO das Recht auf Auskunft,
+                        Berichtigung, Löschung, Einschränkung der Verarbeitung
+                        und Datenübertragbarkeit. Sie können einer Verarbeitung
+                        auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO aus
+                        Gründen, die sich aus Ihrer besonderen Situation
+                        ergeben, widersprechen. Eine erteilte Einwilligung
+                        können Sie jederzeit für die Zukunft widerrufen. Zudem
+                        haben Sie das Recht, sich bei einer
+                        Datenschutzaufsichtsbehörde zu beschweren.
+                    </p>
+                </section>
                 <a {...stylex.props(styles.back)} href="/" data-vike="false">
                     back to portfolio
                 </a>

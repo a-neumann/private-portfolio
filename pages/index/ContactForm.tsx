@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as stylex from "@stylexjs/stylex";
-import { useState } from "react";
+import { createElement, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import MercuryButtonFill from "../../components/MercuryButtonFill";
@@ -91,11 +91,22 @@ const styles = stylex.create({
 });
 
 export default function ContactForm() {
-    const [previewSubmitted, setPreviewSubmitted] = useState(false);
+    const [status, setStatus] = useState<
+        "idle" | "sending" | "sent" | "error" | "verification"
+    >("idle");
+    const [widgetKey, setWidgetKey] = useState(0);
+    const backendUrl = import.meta.env.VITE_SUBMIT_BACKEND_URL?.replace(
+        /\/$/,
+        "",
+    );
+    useEffect(() => {
+        if (backendUrl) void import("altcha");
+    }, [backendUrl]);
     const {
         register,
         control,
         handleSubmit,
+        reset,
         formState: { errors },
     } = useForm<ContactValues>({
         resolver: zodResolver(contactSchema),
@@ -110,7 +121,29 @@ export default function ContactForm() {
     return (
         <form
             {...stylex.props(styles.form)}
-            onSubmit={handleSubmit(() => setPreviewSubmitted(true))}
+            onSubmit={handleSubmit(async (values, event) => {
+                const form = event?.target as HTMLFormElement;
+                const altcha = new FormData(form).get("altcha");
+                if (!backendUrl || typeof altcha !== "string" || !altcha) {
+                    setStatus("verification");
+                    return;
+                }
+                setStatus("sending");
+                try {
+                    const response = await fetch(`${backendUrl}/submit`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ ...values, altcha }),
+                    });
+                    if (!response.ok) throw new Error("Submission failed");
+                    reset();
+                    setStatus("sent");
+                } catch {
+                    setStatus("error");
+                } finally {
+                    setWidgetKey((key) => key + 1);
+                }
+            })}
             noValidate
         >
             <div {...stylex.props(styles.fields)}>
@@ -200,18 +233,32 @@ export default function ContactForm() {
                     )}
                 />
             </div>
+            {backendUrl &&
+                createElement("altcha-widget", {
+                    key: widgetKey,
+                    challenge: `${backendUrl}/challenge`,
+                })}
             <button
+                disabled={status === "sending" || !backendUrl}
                 {...stylex.props(styles.submit, stylex.defaultMarker())}
                 type="submit"
             >
                 <MercuryButtonFill />
-                <span {...stylex.props(styles.submitText)}>submit request</span>
+                <span {...stylex.props(styles.submitText)}>
+                    {status === "sending" ? "sending…" : "submit request"}
+                </span>
             </button>
-            {previewSubmitted && (
-                <p {...stylex.props(styles.note)} role="status">
-                    This is a preview form. Your request has not been sent yet.
-                </p>
-            )}
+            <p {...stylex.props(styles.note)} role="status" aria-live="polite">
+                {!backendUrl && "Contact form is temporarily unavailable."}
+                {status === "sent" && "Your request has been sent. Thank you!"}
+                {status === "error" &&
+                    "Your request could not be sent. Please try again."}
+                {status === "verification" &&
+                    "Please complete the verification before submitting."}
+            </p>
+            <p {...stylex.props(styles.note)}>
+                <a href="/impressum#datenschutz">Datenschutz</a>
+            </p>
         </form>
     );
 }

@@ -1,0 +1,39 @@
+name: Deploy contact service
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+permissions:
+    contents: read
+concurrency:
+    group: deploy-submit-backend
+    cancel-in-progress: false
+jobs:
+    deploy:
+        if: ${{ vars.SCW_DEPLOY_ENABLED == 'true' }}
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: scaleway/action-scw@v0
+              with:
+                  access-key: ${{ secrets.SCW_ACCESS_KEY }}
+                  secret-key: ${{ secrets.SCW_SECRET_KEY }}
+                  default-project-id: ${{ vars.SCW_PROJECT_ID }}
+                  default-region: ${{ vars.SCW_REGION }}
+            - name: Build and push image
+              env:
+                  SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+                  REGISTRY: ${{ vars.SCW_REGISTRY_ENDPOINT }}
+                  IMAGE: ${{ vars.SCW_IMAGE_NAME }}
+              run: |
+                  echo "$SCW_SECRET_KEY" | docker login "$REGISTRY" -u nologin --password-stdin
+                  docker build -f submit-backend/Dockerfile -t "$REGISTRY/$IMAGE:${GITHUB_SHA}" .
+                  docker push "$REGISTRY/$IMAGE:${GITHUB_SHA}"
+            - name: Deploy container
+              env:
+                  REGISTRY: ${{ vars.SCW_REGISTRY_ENDPOINT }}
+                  IMAGE: ${{ vars.SCW_IMAGE_NAME }}
+                  CONTAINER_ID: ${{ vars.SCW_CONTAINER_ID }}
+              run: |
+                  scw container container update "$CONTAINER_ID" registry-image="$REGISTRY/$IMAGE:${GITHUB_SHA}"
+                  scw container container deploy "$CONTAINER_ID" with-wait=true

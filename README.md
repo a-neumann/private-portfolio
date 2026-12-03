@@ -56,3 +56,39 @@ SSR is enabled by default. You can [disable it](https://vike.dev/ssr) for all or
 ### HTML Streaming
 
 You can [enable/disable HTML streaming](https://vike.dev/stream) for all or specific pages.
+
+## Contact service
+
+The static site sends contact requests to the Bun workspace in `submit-backend`.
+Copy the root `.env.example` to `.env` and configure its frontend and backend
+sections. Set `VITE_SUBMIT_BACKEND_URL` before building the site;
+it is public and baked into the static build. Configure `ALLOWED_ORIGIN` as the
+exact site origin (without a path or trailing slash). Start the service with
+`bun run --cwd submit-backend dev` and the site with `bun run dev`. The service
+requires real SMTP credentials to deliver mail; without a frontend URL the form
+is disabled. Generate `ALTCHA_SECRET` using a cryptographically secure random
+generator and keep it private.
+
+For production, create a Scaleway Serverless Container and configure its port,
+public access, environment variables, and secrets from the backend section of
+the root example.
+Register a sending domain with Scaleway Transactional Email and add the supplied
+DNS verification, SPF and DKIM records at your DNS provider. Preserve the
+Infomaniak MX records and merge any SPF changes into the existing SPF record.
+The configured sender must be on the verified domain. SMTP acceptance does not
+guarantee final delivery; check Scaleway delivery status when troubleshooting.
+
+The checks workflow runs on pull requests and pushes to `main` and `master`.
+The optional deployment workflow runs on pushes to `main` once the repository
+variable `SCW_DEPLOY_ENABLED` is set to `true`. Create repository secrets
+`SCW_ACCESS_KEY` and `SCW_SECRET_KEY`, and variables `SCW_PROJECT_ID`,
+`SCW_REGION`, `SCW_REGISTRY_ENDPOINT` (for example `rg.fr-par.scw.cloud/my-namespace`),
+`SCW_IMAGE_NAME`, and `SCW_CONTAINER_ID`. Provision the container and registry
+first; configure runtime secrets in Scaleway, not in the repository. The
+Scaleway key needs registry push and container update/deploy permissions. Verify
+the workflow against the configured account before relying on it.
+
+ALTCHA adds a proof-of-work check, but its signed challenges are stateless and
+can be replayed until expiry. For production abuse protection, add durable
+single-use challenge tracking and rate limiting at a shared edge or datastore;
+per-instance memory is insufficient when the service scales or restarts.
