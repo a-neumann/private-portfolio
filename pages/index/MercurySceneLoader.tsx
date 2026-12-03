@@ -20,8 +20,21 @@ const styles = stylex.create({
     },
     image: {
         display: "block",
-        width: "100%",
-        height: "100%",
+        position: {
+            default: "static",
+            "@media (max-aspect-ratio: 4/5)": "absolute",
+        },
+        left: { default: null, "@media (max-aspect-ratio: 4/5)": "50%" },
+        top: { default: null, "@media (max-aspect-ratio: 4/5)": "50%" },
+        width: {
+            default: "100%",
+            "@media (max-aspect-ratio: 4/5)": "min(100vw, 66.6667dvh)",
+        },
+        height: { default: "100%", "@media (max-aspect-ratio: 4/5)": "auto" },
+        transform: {
+            default: "none",
+            "@media (max-aspect-ratio: 4/5)": "translate(-50%, -50%)",
+        },
         objectFit: "contain",
         animationName: {
             default: reveal,

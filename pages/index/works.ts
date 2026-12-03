@@ -96,7 +96,14 @@ export const works: Work[] = [
         date: "2025-07",
         description:
             "I designed and built the frontend for DecenSpace, a blockchain marketplace for satellite communications founded by a friend. We won first place in the DePIN track at Colosseum’s Solana Breakout Hackathon.",
-        tags: ["hackathon", "solana", "crypto", "frontend", "ux-design"],
+        tags: [
+            "hackathon",
+            "solana",
+            "crypto",
+            "frontend",
+            "ux-design",
+            "branding",
+        ],
         links: [
             {
                 href: "https://blog.colosseum.com/announcing-the-winners-of-the-solana-breakout-hackathon/",
@@ -287,7 +294,7 @@ export const works: Work[] = [
         date: "2014-01",
         description:
             "I went full-time as a frontend developer at About Tea & Coffee in Cologne, where I built highly custom and quality eBay templates and redesigned the online shop for mobile.",
-        tags: ["frontend", "ux-design"],
+        tags: ["frontend", "ux-design", "branding"],
     },
     {
         date: "2011-12",
@@ -311,6 +318,6 @@ export const works: Work[] = [
         date: "2005-05",
         description:
             "At Neumann Werbetechnik, I ran large-format printers and managed the company’s IT. I taught myself Adobe tools and started programming in C# and .NET.",
-        tags: ["print", "dotnet"],
+        tags: ["print", "dotnet", "branding"],
     },
 ];
