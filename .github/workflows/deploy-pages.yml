@@ -27,7 +27,7 @@ jobs:
               env:
                   VITE_SITE_URL: https://andreasneumann.biz
             - name: Upload Pages artifact
-              uses: actions/upload-pages-artifact@v4
+              uses: actions/upload-pages-artifact@v5
               with:
                   path: dist/client
 

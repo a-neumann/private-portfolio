@@ -1,13 +1,44 @@
-import check24 from "../../assets/works/check24.jpeg";
-import edekaDigihz from "../../assets/works/edeka-digihz.png";
-import stroetmannKundenportal from "../../assets/works/stroeatmann-kdportal.png";
-import syteDraft from "../../assets/works/syte-draft.png";
-import syteExplore from "../../assets/works/syte-explore.webp";
-import syteProfit from "../../assets/works/syte-profit.webp";
-import syteRenovate from "../../assets/works/syte-renovate.webp";
-import syteSearch from "../../assets/works/syte-search.png";
-import wwfRainforest from "../../assets/works/wwf-rainforest.png";
 import type { Work } from "./WorkCard";
+import type { WorkImage } from "./WorkPreview";
+
+const thumbnails = import.meta.glob<{ src: string; height: number }[]>(
+    "../../assets/works/*.{jpeg,png,webp}",
+    {
+        eager: true,
+        import: "default",
+        query: "?h=185;370&format=webp&quality=84&as=metadata",
+    },
+);
+const placeholders = import.meta.glob<string>(
+    "../../assets/works/*.{jpeg,png,webp}",
+    {
+        eager: true,
+        import: "default",
+        query: "?w=24&h=24&fit=inside&format=webp&quality=50&inline",
+    },
+);
+const expandedImages = import.meta.glob<string>(
+    "../../assets/works/*.{jpeg,png,webp}",
+    {
+        eager: true,
+        import: "default",
+        query: "?w=1800&h=1440&fit=inside&format=webp&quality=84",
+    },
+);
+
+function workPreview(filename: string, alt: string): WorkImage {
+    const path = `../../assets/works/${filename}`;
+    const src = thumbnails[path]?.find(({ height }) => height === 185)?.src;
+    const src2x = thumbnails[path]?.find(({ height }) => height === 370)?.src;
+    const placeholder = placeholders[path];
+    const expandedSrc = expandedImages[path];
+
+    if (!src || !src2x || !placeholder || !expandedSrc) {
+        throw new Error(`Missing image variants for ${filename}`);
+    }
+
+    return { src, src2x, expandedSrc, placeholder, alt };
+}
 
 export const works: Work[] = [
     {
@@ -68,10 +99,10 @@ export const works: Work[] = [
             "architecture",
             "ux-design",
         ],
-        preview: {
-            src: syteDraft,
-            alt: "Two building models on a parcel in the syte Draft 3D editor",
-        },
+        preview: workPreview(
+            "syte-draft.png",
+            "Two building models on a parcel in the syte Draft 3D editor",
+        ),
     },
     {
         date: "2025-12",
@@ -124,10 +155,10 @@ export const works: Work[] = [
             "architecture",
             "ux-design",
         ],
-        preview: {
-            src: syteRenovate,
-            alt: "syte Renovate dashboard showing projected energy savings and renovation costs",
-        },
+        preview: workPreview(
+            "syte-renovate.webp",
+            "syte Renovate dashboard showing projected energy savings and renovation costs",
+        ),
     },
     {
         date: "2024-05",
@@ -149,10 +180,10 @@ export const works: Work[] = [
             "architecture",
             "ux-design",
         ],
-        preview: {
-            src: syteProfit,
-            alt: "syte Profit table comparing costs for three development scenarios",
-        },
+        preview: workPreview(
+            "syte-profit.webp",
+            "syte Profit table comparing costs for three development scenarios",
+        ),
     },
     {
         date: "2023-05",
@@ -173,10 +204,10 @@ export const works: Work[] = [
             "frontend",
             "ux-design",
         ],
-        preview: {
-            src: syteSearch,
-            alt: "syte Search screen with options for residential, commercial and other property searches",
-        },
+        preview: workPreview(
+            "syte-search.png",
+            "syte Search screen with options for residential, commercial and other property searches",
+        ),
     },
     {
         date: "2022-10",
@@ -195,10 +226,10 @@ export const works: Work[] = [
             "design-systems",
             "agile",
         ],
-        preview: {
-            src: syteExplore,
-            alt: "Property development potential beside a map in syte Explore",
-        },
+        preview: workPreview(
+            "syte-explore.webp",
+            "Property development potential beside a map in syte Explore",
+        ),
     },
     {
         date: "2022-07",
@@ -222,10 +253,10 @@ export const works: Work[] = [
             "ux-design",
             "product",
         ],
-        preview: {
-            src: edekaDigihz,
-            alt: "EDEKA’s digital weekly flyer showing grocery offers and category filters",
-        },
+        preview: workPreview(
+            "edeka-digihz.png",
+            "EDEKA’s digital weekly flyer showing grocery offers and category filters",
+        ),
         links: [
             {
                 href: "https://werbung-ecenter-muenster-eins.stroetmann.de/",
@@ -242,10 +273,10 @@ export const works: Work[] = [
         description:
             "I built an interactive map for rainforest conservation donations with Brandung, an agency working with WWF.",
         tags: ["maps", "conservation", "frontend"],
-        preview: {
-            src: wwfRainforest,
-            alt: "WWF donation map with selectable hexagons over the Peruvian rainforest",
-        },
+        preview: workPreview(
+            "wwf-rainforest.png",
+            "WWF donation map with selectable hexagons over the Peruvian rainforest",
+        ),
     },
     {
         date: "2021-02",
@@ -263,10 +294,10 @@ export const works: Work[] = [
             "APIs",
             "ux-design",
         ],
-        preview: {
-            src: stroetmannKundenportal,
-            alt: "Stroetmann customer portal home with tiles for orders, documents, deliveries and contacts",
-        },
+        preview: workPreview(
+            "stroeatmann-kdportal.png",
+            "Stroetmann customer portal home with tiles for orders, documents, deliveries and contacts",
+        ),
         links: [
             {
                 href: "https://github.com/a-neumann/stroetmann_kundenportal/tree/main",
@@ -285,10 +316,10 @@ export const works: Work[] = [
             "design-systems",
             "agile",
         ],
-        preview: {
-            src: check24,
-            alt: "CHECK24 hotel comparison results for Berlin with filters and prices",
-        },
+        preview: workPreview(
+            "check24.jpeg",
+            "CHECK24 hotel comparison results for Berlin with filters and prices",
+        ),
     },
     {
         date: "2014-01",
