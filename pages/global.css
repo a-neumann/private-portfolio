@@ -45,12 +45,17 @@
         cursor: pointer;
     }
     :focus-visible {
-        outline: 2px solid #47ff6c;
+        outline: 2px solid var(--focus-color);
         outline-offset: 4px;
     }
     ::selection {
-        background: #47ff6c;
-        color: #111;
+        background: var(--focus-color);
+        color: var(--selection-color);
+    }
+    @media (max-width: 700px) {
+        :root {
+            font-size: 120%;
+        }
     }
     @media (prefers-reduced-motion: reduce) {
         :root {

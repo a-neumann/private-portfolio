@@ -31,6 +31,7 @@ const styles = stylex.create({
         marginTop: "auto",
         paddingTop: "clamp(3rem, 9vh, 7rem)",
         paddingBottom: "2rem",
+        flexWrap: { default: "nowrap", "@media (max-width: 700px)": "wrap" },
     },
     imprintLink: {
         paddingTop: "0.25rem",
@@ -51,6 +52,7 @@ const styles = stylex.create({
             default: "none",
             "@media (max-width: 700px)": "inline-block",
         },
+        flexBasis: "100%",
     },
 });
 
