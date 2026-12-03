@@ -23,7 +23,9 @@ final 1200 × 630 PNG and update its alt text in `pages/index/+Head.tsx`.
 ## Mercury fallback images
 
 Run `bunx playwright install chromium` once, then `bun run generate:mercury`
-to regenerate the two transparent WebP images in `public/mercury`.
+to regenerate the two block-free loading images in `public/mercury`. The
+existing `landscape.webp` and `portrait.webp` images include blocks and remain
+the static fallback for reduced motion and low-performance devices.
 
 ## Vike
 

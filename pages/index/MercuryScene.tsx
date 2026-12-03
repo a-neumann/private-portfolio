@@ -19,8 +19,8 @@ import createMercurySettings, {
     MERCURY_MOBILE_RESOLUTION,
 } from "../../components/main-animation/createMercurySettings";
 import { useMediaQuery } from "usehooks-ts";
-import MercurySceneLoader from "./MercurySceneLoader";
 import colorPalette from "./colorPalette";
+import { colors } from "./colors.stylex";
 
 const DevStats = import.meta.env.DEV
     ? lazy(async () => {
@@ -33,7 +33,29 @@ const DevControls = import.meta.env.DEV
     : null;
 
 const styles = stylex.create({
-    scene: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+    scene: {
+        position: "absolute",
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        zIndex: 1,
+        opacity: 1,
+        transitionProperty: "opacity",
+        transitionDuration: {
+            default: "420ms",
+            "@media (prefers-reduced-motion: reduce)": "0ms",
+        },
+        "::after": {
+            content: '""',
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+            backgroundImage: `radial-gradient(ellipse at 50% 45%, transparent 45%, ${colors.surfaceContrast} 100%)`,
+            opacity: 0.25,
+        },
+    },
+    loading: { opacity: 0 },
     canvas: { display: "block" },
 });
 
@@ -88,6 +110,9 @@ export default function MercuryScene({
     const codeAnchor = useRef<MercuryCodeAnchor | null>(null);
     const [settings, setSettings] = useState(createMercurySettings);
     const [ready, setReady] = useState(false);
+    const [started, setStarted] = useState(false);
+    const captureLoading =
+        capture && new URLSearchParams(location.search).has("mercury-loading");
     const smallPortrait = useMediaQuery(
         "(max-width: 700px) and (orientation: portrait)",
     );
@@ -102,8 +127,20 @@ export default function MercuryScene({
     return (
         <>
             <div
-                {...stylex.props(styles.scene)}
+                {...stylex.props(
+                    styles.scene,
+                    !capture && !ready && styles.loading,
+                )}
                 aria-hidden="true"
+                onTransitionEnd={(event) => {
+                    if (
+                        event.target === event.currentTarget &&
+                        event.propertyName === "opacity" &&
+                        ready
+                    ) {
+                        setStarted(true);
+                    }
+                }}
                 data-mercury-ready={capture && ready ? "" : undefined}
             >
                 <Canvas
@@ -157,7 +194,11 @@ export default function MercuryScene({
                             onReady={() => setReady(true)}
                             codeAnchor={capture ? undefined : codeAnchor}
                             sections={settings}
-                            blockDensity={settings.blockDensity}
+                            blockDensity={
+                                (capture ? !captureLoading : started)
+                                    ? settings.blockDensity
+                                    : 0
+                            }
                             blockLife={settings.blockLife}
                             flowSpeed={settings.flowSpeed}
                             waveAmp={settings.waveAmp}
@@ -200,7 +241,6 @@ export default function MercuryScene({
                     />
                 )}
             </div>
-            {!capture && <MercurySceneLoader ready={ready} />}
             {!capture && DevControls && (
                 <Suspense fallback={null}>
                     <DevControls settings={settings} onChange={setSettings} />

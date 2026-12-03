@@ -33,7 +33,7 @@ try {
             });
             page.on("pageerror", (error) => console.error(error));
             await page.goto(
-                `http://127.0.0.1:${address.port}/?mercury-capture`,
+                `http://127.0.0.1:${address.port}/?mercury-capture&mercury-loading`,
             );
 
             const image = await page
@@ -69,7 +69,7 @@ try {
                 );
             }
             images.push({
-                filename: `${name}.webp`,
+                filename: `${name}-loading.webp`,
                 bytes: Buffer.from(image.slice(prefix.length), "base64"),
             });
             await page.close();

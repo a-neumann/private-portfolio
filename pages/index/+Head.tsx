@@ -1,7 +1,7 @@
 import { usePageContext } from "vike-react/usePageContext";
 
 const previewPath = "/social-preview.png";
-const previewAlt = "A silver gradient square on a warm gray background";
+const previewAlt = "A silver gradient square on a gray background";
 
 export function Head() {
     const {

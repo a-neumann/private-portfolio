@@ -53,7 +53,7 @@ class MercurySceneBoundary extends Component<
     }
 
     render() {
-        return this.state.failed ? <MercuryPoster /> : this.props.children;
+        return this.state.failed ? null : this.props.children;
     }
 }
 
@@ -94,18 +94,19 @@ export default function MercuryHero({
     }
 
     return (
-        <MercurySceneBoundary>
-            <Suspense
-                fallback={capture ? null : <MercurySceneLoader ready={false} />}
-            >
-                <MercuryScene
-                    intro={intro}
-                    capture={capture}
-                    reducedDetail={!capture && reducedDetail}
-                    monitorFrames={!capture && touchDevice}
-                    onFallback={() => setUsePoster(true)}
-                />
-            </Suspense>
-        </MercurySceneBoundary>
+        <>
+            <MercurySceneBoundary>
+                <Suspense fallback={null}>
+                    <MercuryScene
+                        intro={intro}
+                        capture={capture}
+                        reducedDetail={!capture && reducedDetail}
+                        monitorFrames={!capture && touchDevice}
+                        onFallback={() => setUsePoster(true)}
+                    />
+                </Suspense>
+            </MercurySceneBoundary>
+            {!capture && <MercurySceneLoader />}
+        </>
     );
 }
