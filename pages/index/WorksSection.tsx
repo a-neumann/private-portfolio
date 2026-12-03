@@ -4,6 +4,7 @@ import SectionNav from "./SectionNav";
 import { sectionStyles } from "./sectionStyles";
 import WorkCard from "./WorkCard";
 import { works } from "./works";
+import { breakpoints } from "../breakpoints.stylex";
 
 const styles = stylex.create({
     area: { backgroundColor: colors.surfacePage, color: colors.textOnPage },
@@ -34,7 +35,7 @@ const styles = stylex.create({
         display: "grid",
         gridTemplateColumns: {
             default: "repeat(2, minmax(0, 1fr))",
-            "@media (max-width: 700px)": "1fr",
+            [breakpoints.mobile]: "1fr",
         },
         alignItems: "start",
         columnGap: "1.4rem",
@@ -50,7 +51,7 @@ const styles = stylex.create({
         borderLeftStyle: "dotted",
         borderLeftColor: colors.borderWork,
         pointerEvents: "none",
-        display: { default: "block", "@media (max-width: 700px)": "none" },
+        display: { default: "block", [breakpoints.mobile]: "none" },
     },
 });
 

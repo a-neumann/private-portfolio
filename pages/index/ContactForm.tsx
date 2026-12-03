@@ -7,6 +7,7 @@ import MercuryButton from "../../components/MercuryButton";
 import SecondaryLink from "../../components/SecondaryLink";
 import { colors } from "./colors.stylex";
 import ContactIntentField from "./ContactIntentField";
+import { breakpoints } from "../breakpoints.stylex";
 
 const contactSchema = z.object({
     name: z.string().trim().min(2, "Please enter your name."),
@@ -23,9 +24,9 @@ const styles = stylex.create({
         display: "grid",
         gridTemplateColumns: {
             default: "1fr 1fr",
-            "@media (max-width: 700px)": "1fr",
+            [breakpoints.mobile]: "1fr",
         },
-        gap: { default: "2rem", "@media (max-width: 700px)": "0.85rem" },
+        gap: { default: "2rem", [breakpoints.mobile]: "0.85rem" },
     },
     textFields: { display: "grid", gap: "0.85rem" },
     field: {

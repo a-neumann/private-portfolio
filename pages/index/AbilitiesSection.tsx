@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import AbilityGroup, { type AbilityGroupData } from "./AbilityGroup";
 import SectionNav from "./SectionNav";
 import { sectionStyles } from "./sectionStyles";
+import { breakpoints } from "../breakpoints.stylex";
 
 const abilities: AbilityGroupData[] = [
     {
@@ -103,7 +104,7 @@ const styles = stylex.create({
         display: "grid",
         gap: {
             default: "clamp(3rem, 8vh, 6rem)",
-            "@media (max-width: 700px)": "3rem",
+            [breakpoints.mobile]: "3rem",
         },
     },
 });

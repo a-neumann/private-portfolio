@@ -1,20 +1,21 @@
 import * as stylex from "@stylexjs/stylex";
 import NavigationLink from "../../components/NavigationLink";
 import SecondaryLink from "../../components/SecondaryLink";
+import { breakpoints } from "../breakpoints.stylex";
 
 const styles = stylex.create({
     nav: {
         display: "flex",
         gap: {
             default: "clamp(2rem, 7vw, 7rem)",
-            "@media (max-width: 700px)": "0.5rem",
+            [breakpoints.mobile]: "0.5rem",
         },
         justifyContent: {
             default: "flex-end",
-            "@media (max-width: 700px)": "space-between",
+            [breakpoints.mobile]: "space-between",
         },
         alignItems: "center",
-        fontSize: { default: "0.83rem", "@media (max-width: 700px)": "0.7rem" },
+        fontSize: { default: "0.83rem", [breakpoints.mobile]: "0.7rem" },
         fontWeight: 400,
     },
     hero: {
@@ -22,16 +23,16 @@ const styles = stylex.create({
         zIndex: 2,
         right: {
             default: "max(8%, calc((100% - 1300px) / 2))",
-            "@media (max-width: 700px)": "6%",
+            [breakpoints.mobile]: "6%",
         },
-        left: { default: null, "@media (max-width: 700px)": "6%" },
-        bottom: { default: "5%", "@media (max-width: 700px)": "4%" },
+        left: { default: null, [breakpoints.mobile]: "6%" },
+        bottom: { default: "5%", [breakpoints.mobile]: "4%" },
     },
     section: {
         marginTop: "auto",
         paddingTop: "clamp(3rem, 9vh, 7rem)",
         paddingBottom: "2rem",
-        flexWrap: { default: "nowrap", "@media (max-width: 700px)": "wrap" },
+        flexWrap: { default: "nowrap", [breakpoints.mobile]: "wrap" },
     },
     imprintLink: {
         paddingTop: "0.25rem",
@@ -43,14 +44,14 @@ const styles = stylex.create({
     desktopImprintLink: {
         display: {
             default: "inline-block",
-            "@media (max-width: 700px)": "none",
+            [breakpoints.mobile]: "none",
         },
         marginInlineEnd: "auto",
     },
     mobileImprintLink: {
         display: {
             default: "none",
-            "@media (max-width: 700px)": "inline-block",
+            [breakpoints.mobile]: "inline-block",
         },
         flexBasis: "100%",
     },

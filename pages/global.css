@@ -52,11 +52,6 @@
         background: var(--focus-color);
         color: var(--selection-color);
     }
-    @media (max-width: 700px) {
-        :root {
-            font-size: 120%;
-        }
-    }
     @media (prefers-reduced-motion: reduce) {
         :root {
             scroll-behavior: auto;

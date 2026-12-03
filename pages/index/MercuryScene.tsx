@@ -18,9 +18,10 @@ import { MERCURY_BACKGROUND } from "../../components/main-animation/mercuryShade
 import createMercurySettings, {
     MERCURY_MOBILE_RESOLUTION,
 } from "../../components/main-animation/createMercurySettings";
-import { useMediaQuery } from "usehooks-ts";
+import { useIntersectionObserver, useMediaQuery } from "usehooks-ts";
 import colorPalette from "./colorPalette";
 import { colors } from "./colors.stylex";
+import { breakpoints } from "../breakpoints.stylex";
 
 const DevStats = import.meta.env.DEV
     ? lazy(async () => {
@@ -57,6 +58,20 @@ const styles = stylex.create({
     },
     loading: { opacity: 0 },
     canvas: { display: "block" },
+    canvasTouch: {
+        touchAction: {
+            default: "auto",
+            "@media (pointer: coarse) and (hover: none)": "pinch-zoom",
+        },
+    },
+    scrollArea: {
+        display: {
+            default: "none",
+            "@media (pointer: coarse) and (hover: none)": "block",
+        },
+        position: "absolute",
+        inset: "80% 0 0",
+    },
 });
 
 function CameraZoom({ zoom }: { zoom: number }) {
@@ -71,7 +86,7 @@ function CameraZoom({ zoom }: { zoom: number }) {
 function MercuryFrameMonitor({ onSlow }: { onSlow: () => void }) {
     const sample = useRef({ seconds: 0, frames: 0, slowWindows: 0 });
 
-    useFrame(({ gl }, delta) => {
+    useFrame((_, delta) => {
         const stats = sample.current;
         if (document.hidden) {
             stats.seconds = stats.frames = stats.slowWindows = 0;
@@ -81,12 +96,8 @@ function MercuryFrameMonitor({ onSlow }: { onSlow: () => void }) {
         stats.frames += 1;
         if (stats.seconds < 2) return;
 
-        const { top, bottom } = gl.domElement.getBoundingClientRect();
-        const visible = bottom > 0 && top < window.innerHeight;
         stats.slowWindows =
-            visible && stats.frames / stats.seconds < 24
-                ? stats.slowWindows + 1
-                : 0;
+            stats.frames / stats.seconds < 24 ? stats.slowWindows + 1 : 0;
         stats.seconds = stats.frames = 0;
         if (stats.slowWindows === 2) onSlow();
     });
@@ -111,18 +122,23 @@ export default function MercuryScene({
     const [settings, setSettings] = useState(createMercurySettings);
     const [ready, setReady] = useState(false);
     const [started, setStarted] = useState(false);
+    const { ref: sceneRef, isIntersecting } = useIntersectionObserver({
+        // Touching the viewport edge with no visible pixels should stay paused.
+        threshold: 0.001,
+        initialIsIntersecting: typeof IntersectionObserver === "undefined",
+    });
+    const running = capture || isIntersecting;
+    const blockTouchScroll = ready && !reducedDetail;
     const captureLoading =
         capture && new URLSearchParams(location.search).has("mercury-loading");
-    const smallPortrait = useMediaQuery(
-        "(max-width: 700px) and (orientation: portrait)",
-    );
+    const smallPortrait = useMediaQuery(breakpoints.mobilePortraitQuery);
     const shadowMapSize = reducedDetail ? 512 : 1024;
 
     useEffect(() => {
-        if (capture || ready) return;
+        if (capture || !running || ready) return;
         const startupTimeout = window.setTimeout(onFallback, 10_000);
         return () => window.clearTimeout(startupTimeout);
-    }, [capture, onFallback, ready]);
+    }, [capture, onFallback, ready, running]);
 
     return (
         <>
@@ -131,6 +147,7 @@ export default function MercuryScene({
                     styles.scene,
                     !capture && !ready && styles.loading,
                 )}
+                ref={sceneRef}
                 aria-hidden="true"
                 onTransitionEnd={(event) => {
                     if (
@@ -144,7 +161,13 @@ export default function MercuryScene({
                 data-mercury-ready={capture && ready ? "" : undefined}
             >
                 <Canvas
-                    className={stylex.props(styles.canvas).className}
+                    frameloop={running ? "always" : "never"}
+                    className={
+                        stylex.props(
+                            styles.canvas,
+                            blockTouchScroll && styles.canvasTouch,
+                        ).className
+                    }
                     shadows="percentage"
                     orthographic
                     camera={{
@@ -224,11 +247,11 @@ export default function MercuryScene({
                         />
                     </Suspense>
                     <CameraZoom zoom={settings.zoom} />
-                    {ready && monitorFrames && (
+                    {running && ready && monitorFrames && (
                         <MercuryFrameMonitor onSlow={onFallback} />
                     )}
                 </Canvas>
-                {!capture && (
+                {!capture && running && (
                     <MercuryCodeOverlay
                         anchor={codeAnchor}
                         clearAbove={intro}
@@ -239,6 +262,9 @@ export default function MercuryScene({
                         fade={settings.codeFade}
                         gap={settings.codeGap}
                     />
+                )}
+                {blockTouchScroll && (
+                    <div {...stylex.props(styles.scrollArea)} />
                 )}
             </div>
             {!capture && DevControls && (

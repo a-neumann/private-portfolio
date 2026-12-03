@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { colors } from "./colors.stylex";
+import { breakpoints } from "../breakpoints.stylex";
 
 export const sectionStyles = stylex.create({
     visuallyHidden: {
@@ -18,7 +19,7 @@ export const sectionStyles = stylex.create({
         minHeight: "100dvh",
         padding: {
             default: "clamp(3.5rem, 7vw, 5.5rem) 8% 3rem",
-            "@media (max-width: 700px)": "3rem 6% 2rem",
+            [breakpoints.mobile]: "3rem 6% 2rem",
         },
         scrollSnapAlign: "start",
         scrollSnapStop: "normal",
@@ -27,7 +28,7 @@ export const sectionStyles = stylex.create({
         maxWidth: 1300,
         minHeight: {
             default: "calc(100dvh - clamp(3.5rem, 7vw, 5.5rem) - 3rem)",
-            "@media (max-width: 700px)": "calc(100dvh - 5rem)",
+            [breakpoints.mobile]: "calc(100dvh - 5rem)",
         },
         margin: "auto",
         display: "flex",
@@ -46,7 +47,7 @@ export const sectionStyles = stylex.create({
         marginRight: 0,
         marginBottom: {
             default: "3rem",
-            "@media (max-width: 700px)": "2.4rem",
+            [breakpoints.mobile]: "2.4rem",
         },
         marginLeft: 0,
         color: colors.textOnSectionStrong,

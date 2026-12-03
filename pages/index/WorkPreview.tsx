@@ -1,6 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { useRef, useState } from "react";
 import { colors } from "./colors.stylex";
+import { breakpoints } from "../breakpoints.stylex";
 
 export type WorkImage = {
     src: string;
@@ -80,9 +81,9 @@ const styles = stylex.create({
         display: "block",
         width: {
             default: "min(86vw, 1100px)",
-            "@media (max-width: 700px)": "100%",
+            [breakpoints.mobile]: "100%",
         },
-        height: { default: "82dvh", "@media (max-width: 700px)": "100%" },
+        height: { default: "82dvh", [breakpoints.mobile]: "100%" },
         objectFit: "contain",
         animationName: {
             default: expand,

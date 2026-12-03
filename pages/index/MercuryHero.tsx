@@ -77,17 +77,13 @@ export default function MercuryHero({
     // hints for touch devices; let desktop browsers attempt WebGL.
     const lowMemory =
         touchDevice && deviceMemory !== undefined && deviceMemory <= 2;
-    const lowCpu =
-        touchDevice &&
-        (cpuPerformance === 1 ||
-            (!cpuPerformance &&
-                hardwareConcurrency > 0 &&
-                hardwareConcurrency <= 4));
+    const lowCpu = touchDevice && cpuPerformance === 1;
+    const fewCores = hardwareConcurrency > 0 && hardwareConcurrency <= 4;
     const reducedDetail =
         touchDevice &&
         ((deviceMemory !== undefined && deviceMemory <= 4) ||
             cpuPerformance === 2 ||
-            (!cpuPerformance && deviceMemory === undefined));
+            (!cpuPerformance && (fewCores || deviceMemory === undefined)));
 
     if (!capture && (lowMemory || lowCpu || reducedMotion || usePoster)) {
         return <MercuryPoster />;

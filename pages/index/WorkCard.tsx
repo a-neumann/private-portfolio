@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useIntersectionObserver } from "usehooks-ts";
 import { colors } from "./colors.stylex";
 import WorkPreview, { type WorkImage } from "./WorkPreview";
+import { breakpoints } from "../breakpoints.stylex";
 
 export type Work = {
     description: string;
@@ -43,7 +44,7 @@ const styles = stylex.create({
     collapsedRightCard: {
         marginTop: {
             default: collapsedCardHeight,
-            "@media (max-width: 700px)": 0,
+            [breakpoints.mobile]: 0,
         },
     },
     unrevealed: {
@@ -56,13 +57,15 @@ const styles = stylex.create({
     unrevealedLeft: {
         clipPath: {
             default: "inset(0 0 calc(100% - 50px) calc(100% - 37px))",
-            "@media (max-width: 700px)":
-                "inset(0 calc(100% - 37px) calc(100% - 50px) 0)",
+            [breakpoints.mobile]: {
+                "@media (prefers-reduced-motion: no-preference)":
+                    "inset(0 calc(100% - 37px) calc(100% - 50px) 0)",
+            },
             "@media (prefers-reduced-motion: reduce)": "inset(0 0 0 0)",
             ":focus-within": "inset(0 0 0 0)",
         },
     },
-    rightCard: { marginTop: { default: 50, "@media (max-width: 700px)": 0 } },
+    rightCard: { marginTop: { default: 50, [breakpoints.mobile]: 0 } },
     marker: {
         position: "absolute",
         top: 0,
@@ -85,8 +88,8 @@ const styles = stylex.create({
         lineHeight: 1.15,
     },
     leftCardMarker: {
-        left: { default: "auto", "@media (max-width: 700px)": 0 },
-        right: { default: 0, "@media (max-width: 700px)": "auto" },
+        left: { default: "auto", [breakpoints.mobile]: 0 },
+        right: { default: 0, [breakpoints.mobile]: "auto" },
     },
     details: {
         display: "flex",
@@ -99,10 +102,10 @@ const styles = stylex.create({
     },
     dateAtStart: { paddingLeft: "3.5rem" },
     dateAtEnd: {
-        paddingLeft: { default: "1rem", "@media (max-width: 700px)": "3.5rem" },
+        paddingLeft: { default: "1rem", [breakpoints.mobile]: "3.5rem" },
         paddingRight: {
             default: "3.5rem",
-            "@media (max-width: 700px)": "1rem",
+            [breakpoints.mobile]: "1rem",
         },
     },
     description: {
@@ -121,9 +124,13 @@ const styles = stylex.create({
     },
     tags: {
         flexBasis: "100%",
+        display: "flex",
+        flexWrap: "wrap",
+        columnGap: "1ch",
         textAlign: "left",
         color: colors.textWorkMuted,
     },
+    tagGroup: { whiteSpace: "nowrap" },
     tag: {
         borderWidth: 0,
         padding: 0,
@@ -223,8 +230,7 @@ export default function WorkCard({
                     ))}
                     <span {...stylex.props(styles.tags)}>
                         {work.tags.map((tag, tagIndex) => (
-                            <span key={tag}>
-                                {tagIndex > 0 && " | "}
+                            <span {...stylex.props(styles.tagGroup)} key={tag}>
                                 <button
                                     {...stylex.props(styles.tag)}
                                     type="button"
@@ -233,6 +239,9 @@ export default function WorkCard({
                                 >
                                     {tag}
                                 </button>
+                                {tagIndex < work.tags.length - 1 && (
+                                    <span aria-hidden="true">{" |"}</span>
+                                )}
                             </span>
                         ))}
                     </span>

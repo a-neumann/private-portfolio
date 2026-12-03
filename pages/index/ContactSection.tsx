@@ -3,12 +3,13 @@ import MercuryButton from "../../components/MercuryButton";
 import ContactForm from "./ContactForm";
 import SectionNav from "./SectionNav";
 import { sectionStyles } from "./sectionStyles";
+import { breakpoints } from "../breakpoints.stylex";
 
 const styles = stylex.create({
     social: {
         marginTop: {
             default: "clamp(4rem, 9vh, 7rem)",
-            "@media (max-width: 700px)": "4rem",
+            [breakpoints.mobile]: "4rem",
         },
     },
 });

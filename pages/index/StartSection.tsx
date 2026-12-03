@@ -5,6 +5,7 @@ import { ClientOnly } from "vike-react/ClientOnly";
 import { colors } from "./colors.stylex";
 import MercuryHero from "./MercuryHero";
 import SectionNav from "./SectionNav";
+import { breakpoints } from "../breakpoints.stylex";
 
 const phrases = [
     "with intent",
@@ -45,10 +46,13 @@ const styles = stylex.create({
         zIndex: 1,
         left: {
             default: "max(9%, calc((100% - 1300px) / 2))",
-            "@media (max-width: 700px)": "6%",
+            [breakpoints.mobile]: "6%",
         },
-        right: { default: null, "@media (max-width: 700px)": "6%" },
-        top: { default: "11%", "@media (max-width: 700px)": "10%" },
+        right: { default: null, [breakpoints.mobile]: "6%" },
+        top: { default: "11%", [breakpoints.mobile]: "10%" },
+        paddingBottom: {
+            "@media (pointer: coarse) and (hover: none)": 30,
+        },
         userSelect: "text",
     },
     heading: {
@@ -56,7 +60,7 @@ const styles = stylex.create({
         fontWeight: 300,
         fontSize: {
             default: "clamp(3.2rem, 5.4vw, 6.5rem)",
-            "@media (max-width: 700px)": "clamp(3rem, 10vw, 5rem)",
+            [breakpoints.mobile]: "clamp(3rem, 10vw, 5rem)",
         },
         letterSpacing: "-0.015em",
         lineHeight: 1.33,
@@ -64,7 +68,7 @@ const styles = stylex.create({
         marginRight: 0,
         marginBottom: {
             default: "2.6rem",
-            "@media (max-width: 700px)": "1.6rem",
+            [breakpoints.mobile]: "1.6rem",
         },
         marginLeft: 0,
     },
@@ -76,14 +80,14 @@ const styles = stylex.create({
         paddingRight: "0.02em",
     },
     intro: {
-        maxWidth: { default: null, "@media (max-width: 700px)": "40ch" },
+        maxWidth: { default: null, [breakpoints.mobile]: "40ch" },
         overflowWrap: "anywhere",
         fontSize: {
             default: "clamp(0.66rem, 1.1vw, 0.92rem)",
-            "@media (max-width: 700px)": "0.68rem",
+            [breakpoints.mobile]: "0.68rem",
         },
         fontWeight: 400,
-        lineHeight: { default: 1.9, "@media (max-width: 700px)": 1.65 },
+        lineHeight: { default: 1.9, [breakpoints.mobile]: 1.65 },
         margin: 0,
     },
     introBreak: {

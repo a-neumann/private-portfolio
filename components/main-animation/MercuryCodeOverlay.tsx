@@ -5,6 +5,7 @@ import createMercuryCodeScript, {
     MAX_BLOCK_LINES,
 } from "./createMercuryCodeScript";
 import useReducedMotion from "./useReducedMotion";
+import { breakpoints } from "../../pages/breakpoints.stylex";
 
 const CARET_PERIOD = 0.5;
 // A thin block, not a full one: the caret is there to say "this is being typed",
@@ -167,7 +168,7 @@ export default function MercuryCodeOverlay({
             // The line boxes, which is a hair more than the ink covers.
             const boxTall =
                 rowCount * 1.45 * BASE_FONT_PX * settings.current.scale;
-            const mobile = window.matchMedia("(max-width: 700px)").matches;
+            const mobile = window.matchMedia(breakpoints.mobileQuery).matches;
             const minTop = mobile
                 ? Math.max(
                       window.innerHeight / 3,
