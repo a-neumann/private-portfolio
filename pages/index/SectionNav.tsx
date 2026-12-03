@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors } from "./colors.stylex";
+import NavigationLink from "../../components/NavigationLink";
+import SecondaryLink from "../../components/SecondaryLink";
 
 const styles = stylex.create({
     nav: {
@@ -31,41 +32,12 @@ const styles = stylex.create({
         paddingTop: "clamp(3rem, 9vh, 7rem)",
         paddingBottom: "2rem",
     },
-    link: {
-        position: "relative",
-        isolation: "isolate",
-        display: "inline-block",
-        overflow: "hidden",
-        textDecoration: "none",
+    imprintLink: {
         paddingTop: "0.25rem",
         paddingBottom: "0.25rem",
         paddingLeft: "0.1rem",
         paddingRight: "0.1rem",
         whiteSpace: "nowrap",
-        color: {
-            default: "inherit",
-            ":hover": colors.textOnPageStrong,
-            ":focus-visible": colors.textOnPageStrong,
-        },
-    },
-    linkText: {
-        position: "relative",
-        zIndex: 1,
-        textUnderlineOffset: "0.25em",
-    },
-    linkActive: { textDecoration: "underline" },
-    imprintLink: {
-        color: {
-            default: "color-mix(in srgb, currentColor 68%, transparent)",
-            ":hover": "inherit",
-            ":focus-visible": "inherit",
-        },
-        textDecoration: {
-            default: "none",
-            ":hover": "underline",
-            ":focus-visible": "underline",
-        },
-        textUnderlineOffset: "0.25em",
     },
     desktopImprintLink: {
         display: {
@@ -80,38 +52,12 @@ const styles = stylex.create({
             "@media (max-width: 700px)": "inline-block",
         },
     },
-    fill: {
-        position: "absolute",
-        inset: 0,
-        zIndex: 0,
-        backgroundColor: colors.accent,
-        pointerEvents: "none",
-        opacity: {
-            default: 0,
-            [stylex.when.ancestor(":hover")]: 1,
-            [stylex.when.ancestor(":focus-visible")]: 1,
-        },
-        transformOrigin: "left center",
-        transform: {
-            default: "scaleX(0)",
-            [stylex.when.ancestor(":hover")]: "scaleX(1)",
-            [stylex.when.ancestor(":focus-visible")]: "scaleX(1)",
-        },
-        transition: {
-            default: "none",
-            [stylex.when.ancestor(":hover")]: "transform 160ms ease-out",
-        },
-        "@media (prefers-reduced-motion: reduce)": {
-            transitionDuration: "0ms",
-        },
-    },
 });
 
 function ImprintLink({ desktop = false }: { desktop?: boolean }) {
     return (
-        <a
+        <SecondaryLink
             {...stylex.props(
-                styles.link,
                 styles.imprintLink,
                 desktop ? styles.desktopImprintLink : styles.mobileImprintLink,
             )}
@@ -119,7 +65,7 @@ function ImprintLink({ desktop = false }: { desktop?: boolean }) {
             data-vike="false"
         >
             imprint
-        </a>
+        </SecondaryLink>
     );
 }
 
@@ -138,51 +84,24 @@ export default function SectionNav({
             }
         >
             {active === "contact" && <ImprintLink desktop />}
-            <a
-                {...stylex.props(styles.link, stylex.defaultMarker())}
+            <NavigationLink
                 href="#abilities"
                 aria-current={active === "abilities" ? "location" : undefined}
             >
-                <span {...stylex.props(styles.fill)} aria-hidden="true" />
-                <span
-                    {...stylex.props(
-                        styles.linkText,
-                        active === "abilities" && styles.linkActive,
-                    )}
-                >
-                    abilities
-                </span>
-            </a>
-            <a
-                {...stylex.props(styles.link, stylex.defaultMarker())}
+                abilities
+            </NavigationLink>
+            <NavigationLink
                 href="#works"
                 aria-current={active === "works" ? "location" : undefined}
             >
-                <span {...stylex.props(styles.fill)} aria-hidden="true" />
-                <span
-                    {...stylex.props(
-                        styles.linkText,
-                        active === "works" && styles.linkActive,
-                    )}
-                >
-                    works
-                </span>
-            </a>
-            <a
-                {...stylex.props(styles.link, stylex.defaultMarker())}
+                works
+            </NavigationLink>
+            <NavigationLink
                 href="#contact"
                 aria-current={active === "contact" ? "location" : undefined}
             >
-                <span {...stylex.props(styles.fill)} aria-hidden="true" />
-                <span
-                    {...stylex.props(
-                        styles.linkText,
-                        active === "contact" && styles.linkActive,
-                    )}
-                >
-                    contact me
-                </span>
-            </a>
+                contact me
+            </NavigationLink>
             {active === "contact" && <ImprintLink />}
         </nav>
     );

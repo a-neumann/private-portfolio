@@ -3,7 +3,8 @@ import * as stylex from "@stylexjs/stylex";
 import { createElement, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
-import MercuryButtonFill from "../../components/MercuryButtonFill";
+import MercuryButton from "../../components/MercuryButton";
+import SecondaryLink from "../../components/SecondaryLink";
 import { colors } from "./colors.stylex";
 import ContactIntentField from "./ContactIntentField";
 
@@ -52,43 +53,6 @@ const styles = stylex.create({
         "::placeholder": { color: colors.textHighContrast, opacity: 0.1 },
     },
     error: { color: colors.error, fontSize: "0.72rem" },
-    submit: {
-        display: "inline-block",
-        textDecoration: "none",
-        position: "relative",
-        isolation: "isolate",
-        overflow: "hidden",
-        backgroundColor: "transparent",
-        borderWidth: 1,
-        borderStyle: "solid",
-        borderColor: {
-            default: colors.borderSection,
-            ":hover": "#b4c2c5",
-            ":focus-visible": "#b4c2c5",
-        },
-        color: {
-            default: colors.textOnSection,
-            ":hover": colors.textOnPageStrong,
-            ":focus-visible": colors.textOnPageStrong,
-        },
-        transition: "border-color 180ms ease, color 180ms ease",
-        "@media (prefers-reduced-motion: reduce)": {
-            transitionDuration: "0ms",
-        },
-        fontSize: "0.84rem",
-        fontWeight: 400,
-        paddingTop: "1rem",
-        paddingRight: "1.25rem",
-        paddingBottom: "1rem",
-        paddingLeft: "1.25rem",
-        marginTop: "2rem",
-    },
-    submitText: {
-        position: "relative",
-        zIndex: 1,
-        color: colors.textOnSectionStrong,
-        mixBlendMode: "difference",
-    },
     note: { color: colors.textOnSection, fontSize: "0.8rem", lineHeight: 1.5 },
 });
 
@@ -255,24 +219,16 @@ export default function ContactForm() {
                     challenge: `${backendUrl}/challenge`,
                 })}
             {__USE_ALTCHA__ ? (
-                <button
+                <MercuryButton
                     disabled={status === "sending" || !backendUrl}
-                    {...stylex.props(styles.submit, stylex.defaultMarker())}
                     type="submit"
                 >
-                    <MercuryButtonFill />
-                    <span {...stylex.props(styles.submitText)}>
-                        {status === "sending" ? "sending…" : "submit request"}
-                    </span>
-                </button>
+                    {status === "sending" ? "sending…" : "submit request"}
+                </MercuryButton>
             ) : (
-                <a
-                    {...stylex.props(styles.submit, stylex.defaultMarker())}
-                    href={mailto}
-                >
-                    <MercuryButtonFill />
-                    <span {...stylex.props(styles.submitText)}>Write mail</span>
-                </a>
+                <MercuryButton as="a" href={mailto}>
+                    Write mail
+                </MercuryButton>
             )}
             <p {...stylex.props(styles.note)} role="status" aria-live="polite">
                 {__USE_ALTCHA__ &&
@@ -285,7 +241,9 @@ export default function ContactForm() {
                     "Please complete the verification before submitting."}
             </p>
             <p {...stylex.props(styles.note)}>
-                <a href="/impressum#datenschutz">data protection</a>
+                <SecondaryLink href="/impressum#datenschutz">
+                    data protection
+                </SecondaryLink>
             </p>
         </form>
     );
