@@ -60,13 +60,16 @@ You can [enable/disable HTML streaming](https://vike.dev/stream) for all or spec
 ## Contact service
 
 The static site sends contact requests to the Bun workspace in `submit-backend`.
-Copy the root `.env.example` to `.env` and configure its frontend and backend
-sections. Set `VITE_SUBMIT_BACKEND_URL` before building the site;
+Copy the root `.env.example` to `.env`. By default, `USE_ALTCHA=false` opens
+the visitor's email application with the contact details; no backend is needed.
+Set `USE_ALTCHA=true` before building the frontend to use the contact service,
+and configure the frontend and backend sections. Set `VITE_SUBMIT_BACKEND_URL` before building the site;
 it is public and baked into the static build. Configure `ALLOWED_ORIGIN` as the
 exact site origin (without a path or trailing slash). Start the service with
 `bun run --cwd submit-backend dev` and the site with `bun run dev`. The service
 requires real SMTP credentials to deliver mail; without a frontend URL the form
-is disabled. Generate `ALTCHA_SECRET` using a cryptographically secure random
+is disabled when ALTCHA is enabled. Rebuild the static site after changing
+`USE_ALTCHA`. Generate `ALTCHA_SECRET` using a cryptographically secure random
 generator and keep it private.
 
 For production, create a Scaleway Serverless Container and configure its port,

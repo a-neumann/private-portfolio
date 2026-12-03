@@ -123,48 +123,56 @@ export default function Page() {
                         Kontaktaufnahme
                     </h3>
                     <p>
-                        Wenn Sie das Kontaktformular nutzen, verarbeite ich
-                        Ihren Namen, Ihre Kontaktdaten, gegebenenfalls Ihr
-                        Unternehmen, Ihr Anliegen und die ausgewählte Art der
-                        Anfrage, um diese zu bearbeiten und zu beantworten. Die
-                        Angabe des Unternehmens ist freiwillig; die übrigen
-                        Angaben sind für die Bearbeitung über das Formular
-                        erforderlich. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b
-                        DSGVO, soweit Ihre Anfrage auf einen Vertrag oder
-                        vorvertragliche Maßnahmen gerichtet ist, ansonsten Art.
-                        6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse ist
-                        die Bearbeitung eingehender Anfragen. Bei einer
-                        Kontaktaufnahme per E-Mail gilt dies entsprechend für
-                        die übermittelten Daten.
+                        Wenn Sie Kontakt aufnehmen, verarbeite ich Ihren Namen,
+                        Ihre Kontaktdaten, gegebenenfalls Ihr Unternehmen, Ihr
+                        Anliegen und die ausgewählte Art der Anfrage, um diese
+                        zu bearbeiten und zu beantworten. Die Angabe des
+                        Unternehmens ist freiwillig.
+                        {__USE_ALTCHA__ &&
+                            " Die übrigen Angaben sind für die Bearbeitung über das Formular erforderlich."}{" "}
+                        Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit
+                        Ihre Anfrage auf einen Vertrag oder vorvertragliche
+                        Maßnahmen gerichtet ist, ansonsten Art. 6 Abs. 1 lit. f
+                        DSGVO. Mein berechtigtes Interesse ist die Bearbeitung
+                        eingehender Anfragen. Bei einer Kontaktaufnahme per
+                        E-Mail gilt dies entsprechend für die übermittelten
+                        Daten.
                     </p>
                     <p>
-                        Die Anfrage wird über den vorgesehenen Dienst bei
-                        Scaleway SAS, Frankreich, per E-Mail an mein Postfach
-                        bei Infomaniak Network SA, Schweiz, übermittelt. Für die
-                        Schweiz besteht ein Angemessenheitsbeschluss der
-                        Europäischen Kommission. Die Anfrage wird für ihre
-                        Bearbeitung und gegebenenfalls für die anschließende
-                        Vertragsdurchführung aufbewahrt; gesetzliche
-                        Aufbewahrungspflichten bleiben unberührt. Die konkreten
-                        Löschfristen und Einstellungen der beteiligten Dienste
-                        müssen vor Inbetriebnahme festgelegt werden.
+                        {__USE_ALTCHA__ &&
+                            "Die Anfrage wird über den vorgesehenen Dienst bei Scaleway SAS, Frankreich, per E-Mail übermittelt. "}
+                        Mein Postfach wird von Infomaniak Network SA, Schweiz,
+                        bereitgestellt. Für die Schweiz besteht ein
+                        Angemessenheitsbeschluss der Europäischen Kommission.
+                        Die Anfrage wird für ihre Bearbeitung und gegebenenfalls
+                        für die anschließende Vertragsdurchführung aufbewahrt;
+                        gesetzliche Aufbewahrungspflichten bleiben unberührt.
+                        Die konkreten Löschfristen und Einstellungen der
+                        beteiligten Dienste müssen vor Inbetriebnahme festgelegt
+                        werden.
                     </p>
-                    <h3 {...stylex.props(styles.subsectionHeading)}>
-                        Schutz vor automatisierten Anfragen
-                    </h3>
-                    <p>
-                        Das Kontaktformular verwendet die selbst betriebene
-                        Software ALTCHA. Ihr Browser löst eine Rechenaufgabe und
-                        ruft dafür eine Aufgabe vom Kontaktserver ab. Dabei
-                        werden technisch notwendige Verbindungsdaten,
-                        insbesondere die IP-Adresse, an den Server übermittelt.
-                        Dies dient dem Schutz vor automatisiertem Missbrauch und
-                        erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO;
-                        mein berechtigtes Interesse ist der sichere Betrieb des
-                        Kontaktformulars. Die Aufgabe ist fünf Minuten gültig.
-                        Eine Übermittlung an einen externen CAPTCHA-Dienst
-                        erfolgt durch diese Einbindung nicht.
-                    </p>
+                    {__USE_ALTCHA__ && (
+                        <>
+                            <h3 {...stylex.props(styles.subsectionHeading)}>
+                                Schutz vor automatisierten Anfragen
+                            </h3>
+                            <p>
+                                Das Kontaktformular verwendet die selbst
+                                betriebene Software ALTCHA. Ihr Browser löst
+                                eine Rechenaufgabe und ruft dafür eine Aufgabe
+                                vom Kontaktserver ab. Dabei werden technisch
+                                notwendige Verbindungsdaten, insbesondere die
+                                IP-Adresse, an den Server übermittelt. Dies
+                                dient dem Schutz vor automatisiertem Missbrauch
+                                und erfolgt auf Grundlage von Art. 6 Abs. 1 lit.
+                                f DSGVO; mein berechtigtes Interesse ist der
+                                sichere Betrieb des Kontaktformulars. Die
+                                Aufgabe ist fünf Minuten gültig. Eine
+                                Übermittlung an einen externen CAPTCHA-Dienst
+                                erfolgt durch diese Einbindung nicht.
+                            </p>
+                        </>
+                    )}
                     <h3 {...stylex.props(styles.subsectionHeading)}>
                         Ihre Rechte
                     </h3>

@@ -53,6 +53,8 @@ const styles = stylex.create({
     },
     error: { color: colors.error, fontSize: "0.72rem" },
     submit: {
+        display: "inline-block",
+        textDecoration: "none",
         position: "relative",
         isolation: "isolate",
         overflow: "hidden",
@@ -100,12 +102,13 @@ export default function ContactForm() {
         "",
     );
     useEffect(() => {
-        if (backendUrl) void import("altcha");
+        if (__USE_ALTCHA__ && backendUrl) void import("altcha");
     }, [backendUrl]);
     const {
         register,
         control,
         handleSubmit,
+        watch,
         reset,
         formState: { errors },
     } = useForm<ContactValues>({
@@ -118,6 +121,18 @@ export default function ContactForm() {
             intent: "project",
         },
     });
+    const values = watch();
+    const intent = {
+        project: "a freelance project",
+        consultancy: "a freelance consultancy",
+        job: "an open position",
+    }[values.intent];
+    const company = values.company.trim()
+        ? ` from ${values.company.trim()}`
+        : "";
+    const mailBody = `Hi Andy,\n\nmy name is ${values.name.trim()}${company}. I want to get in touch with you about ${intent}.\n\n${values.topic.trim()}\n\nYou can reach me at: ${values.reach.trim()}\n\nBest,\n${values.name.trim()}`;
+    const mailto = `mailto:portfolio@andreasneumann.biz?subject=${encodeURIComponent("New portfolio contact request")}&body=${encodeURIComponent(mailBody)}`;
+
     return (
         <form
             {...stylex.props(styles.form)}
@@ -233,23 +248,36 @@ export default function ContactForm() {
                     )}
                 />
             </div>
-            {backendUrl &&
+            {__USE_ALTCHA__ &&
+                backendUrl &&
                 createElement("altcha-widget", {
                     key: widgetKey,
                     challenge: `${backendUrl}/challenge`,
                 })}
-            <button
-                disabled={status === "sending" || !backendUrl}
-                {...stylex.props(styles.submit, stylex.defaultMarker())}
-                type="submit"
-            >
-                <MercuryButtonFill />
-                <span {...stylex.props(styles.submitText)}>
-                    {status === "sending" ? "sending…" : "submit request"}
-                </span>
-            </button>
+            {__USE_ALTCHA__ ? (
+                <button
+                    disabled={status === "sending" || !backendUrl}
+                    {...stylex.props(styles.submit, stylex.defaultMarker())}
+                    type="submit"
+                >
+                    <MercuryButtonFill />
+                    <span {...stylex.props(styles.submitText)}>
+                        {status === "sending" ? "sending…" : "submit request"}
+                    </span>
+                </button>
+            ) : (
+                <a
+                    {...stylex.props(styles.submit, stylex.defaultMarker())}
+                    href={mailto}
+                >
+                    <MercuryButtonFill />
+                    <span {...stylex.props(styles.submitText)}>Write mail</span>
+                </a>
+            )}
             <p {...stylex.props(styles.note)} role="status" aria-live="polite">
-                {!backendUrl && "Contact form is temporarily unavailable."}
+                {__USE_ALTCHA__ &&
+                    !backendUrl &&
+                    "Contact form is temporarily unavailable."}
                 {status === "sent" && "Your request has been sent. Thank you!"}
                 {status === "error" &&
                     "Your request could not be sent. Please try again."}
@@ -257,7 +285,7 @@ export default function ContactForm() {
                     "Please complete the verification before submitting."}
             </p>
             <p {...stylex.props(styles.note)}>
-                <a href="/impressum#datenschutz">Datenschutz</a>
+                <a href="/impressum#datenschutz">data protection</a>
             </p>
         </form>
     );
