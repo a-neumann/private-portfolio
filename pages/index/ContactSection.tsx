@@ -12,12 +12,20 @@ const styles = stylex.create({
             [breakpoints.mobile]: "4rem",
         },
     },
+    socialButton: {
+        display: "flex",
+        flexDirection: "row",
+        gap: "1rem",
+    },
 });
 
 export default function ContactSection() {
     return (
         <section
-            {...stylex.props(sectionStyles.contentSection)}
+            {...stylex.props(
+                sectionStyles.contentSection,
+                sectionStyles.screenOnly,
+            )}
             id="contact"
             aria-labelledby="contact-title"
         >
@@ -33,17 +41,34 @@ export default function ContactSection() {
                     <h3 {...stylex.props(sectionStyles.sectionBar)}>
                         find me on
                     </h3>
-                    <MercuryButton
-                        as="a"
-                        href="https://www.linkedin.com/in/andreas-neumann-352388219/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        LinkedIn{" "}
-                        <span {...stylex.props(sectionStyles.visuallyHidden)}>
-                            (opens in a new tab)
-                        </span>
-                    </MercuryButton>
+                    <div {...stylex.props(styles.socialButton)}>
+                        <MercuryButton
+                            as="a"
+                            href="https://www.linkedin.com/in/andreas-neumann-352388219/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            LinkedIn{" "}
+                            <span
+                                {...stylex.props(sectionStyles.visuallyHidden)}
+                            >
+                                (opens in a new tab)
+                            </span>
+                        </MercuryButton>
+                        <MercuryButton
+                            as="a"
+                            href="https://github.com/a-neumann"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            GitHub{" "}
+                            <span
+                                {...stylex.props(sectionStyles.visuallyHidden)}
+                            >
+                                (opens in a new tab)
+                            </span>
+                        </MercuryButton>
+                    </div>
                 </div>
                 <SectionNav active="contact" />
             </div>

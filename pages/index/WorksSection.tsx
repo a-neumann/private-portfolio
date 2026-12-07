@@ -10,6 +10,8 @@ const styles = stylex.create({
     area: { backgroundColor: colors.surfacePage, color: colors.textOnPage },
     title: { color: colors.textOnPage },
     filter: {
+        "@media print": { display: "none" },
+
         position: "sticky",
         top: "1rem",
         zIndex: 1,
@@ -31,6 +33,8 @@ const styles = stylex.create({
         textDecoration: "underline",
     },
     timeline: {
+        "@media print": { display: "block", position: "static", marginTop: 0 },
+
         position: "relative",
         display: "grid",
         gridTemplateColumns: {
@@ -43,6 +47,8 @@ const styles = stylex.create({
         marginTop: "0.5rem",
     },
     centerLine: {
+        "@media print": { display: "none" },
+
         position: "absolute",
         top: "-1.5rem",
         bottom: 0,
@@ -66,14 +72,27 @@ export default function WorksSection({
 }) {
     return (
         <section
-            {...stylex.props(sectionStyles.contentSection, styles.area)}
+            {...stylex.props(
+                sectionStyles.contentSection,
+                styles.area,
+                sectionStyles.printSection,
+            )}
             id="works"
             aria-labelledby="works-title"
             tabIndex={-1}
         >
-            <div {...stylex.props(sectionStyles.sectionInner)}>
+            <div
+                {...stylex.props(
+                    sectionStyles.sectionInner,
+                    sectionStyles.printInner,
+                )}
+            >
                 <h2
-                    {...stylex.props(sectionStyles.sectionTitle, styles.title)}
+                    {...stylex.props(
+                        sectionStyles.sectionTitle,
+                        styles.title,
+                        sectionStyles.printTitle,
+                    )}
                     id="works-title"
                 >
                     works
@@ -100,7 +119,7 @@ export default function WorksSection({
                         <WorkCard
                             work={work}
                             index={index}
-                            key={work.description}
+                            key={work.id}
                             onSelectTag={onSelectTag}
                             collapsed={
                                 selectedTag !== undefined &&

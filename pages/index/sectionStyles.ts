@@ -3,6 +3,31 @@ import { colors } from "./colors.stylex";
 import { breakpoints } from "../breakpoints.stylex";
 
 export const sectionStyles = stylex.create({
+    printSection: {
+        "@media print": {
+            minHeight: 0,
+            marginBottom: "5mm",
+            padding: 0,
+            backgroundColor: "transparent",
+            color: "inherit",
+            scrollSnapAlign: "none",
+        },
+    },
+    printInner: { "@media print": { display: "block", minHeight: 0 } },
+    printTitle: {
+        "@media print": {
+            display: "block",
+            width: "auto",
+            marginBottom: "2.5mm",
+            color: "#222",
+            fontSize: "18pt",
+            lineHeight: 1.05,
+            letterSpacing: "-0.02em",
+            breakAfter: "avoid",
+        },
+    },
+    printOnly: { display: { default: "none", "@media print": "revert" } },
+    screenOnly: { display: { default: null, "@media print": "none" } },
     visuallyHidden: {
         position: "absolute",
         width: 1,

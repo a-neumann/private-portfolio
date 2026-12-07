@@ -17,7 +17,7 @@ bun create vike@latest --react
 ## Sharing preview
 
 Set `VITE_SITE_URL` to the public site URL (including `https://`) when building so
-the sharing tags use absolute URLs. Replace `public/social-preview.png` with the
+the sharing tags and work links in both print versions use absolute URLs. Replace `public/social-preview.png` with the
 final 1200 × 630 PNG and update its alt text in `pages/index/+Head.tsx`.
 
 ## Mercury fallback images

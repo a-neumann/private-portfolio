@@ -5,6 +5,8 @@ import { breakpoints } from "../breakpoints.stylex";
 
 const styles = stylex.create({
     nav: {
+        "@media print": { display: "none" },
+
         display: "flex",
         gap: {
             default: "clamp(2rem, 7vw, 7rem)",

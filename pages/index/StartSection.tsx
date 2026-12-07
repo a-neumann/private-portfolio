@@ -1,3 +1,6 @@
+import { printPage, printConditions } from "./printPage.stylex";
+import { email } from "../impressum/imprintDetails";
+import { sectionStyles } from "./sectionStyles";
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "usehooks-ts";
@@ -22,7 +25,97 @@ type PhraseAnimation = {
 const phaseDelay = { hold: 4000, delete: 38, pause: 800, type: 58 };
 
 const styles = stylex.create({
+    printHeader: {
+        display: { default: "none", "@media print": "block" },
+        "@media print": {
+            position: {
+                default: "absolute",
+                [stylex.when.ancestor(`:${printConditions.cv}`, printPage)]:
+                    "static",
+            },
+            inset: "auto 10mm 10mm",
+            paddingBottom: {
+                default: 0,
+                [stylex.when.ancestor(`:${printConditions.cv}`, printPage)]:
+                    "4mm",
+            },
+            borderBottomStyle: "solid",
+            borderBottomColor: "#999",
+            borderBottomWidth: {
+                default: 0,
+                [stylex.when.ancestor(`:${printConditions.cv}`, printPage)]:
+                    "0.6pt",
+            },
+        },
+    },
+    printName: {
+        display: {
+            default: "none",
+            [stylex.when.ancestor(`:${printConditions.cv}`, printPage)]:
+                "block",
+        },
+        margin: 0,
+        fontFamily: "Switzer, sans-serif",
+        fontWeight: 300,
+        fontSize: "33pt",
+        lineHeight: 1.12,
+        letterSpacing: "-0.02em",
+    },
+    printRole: {
+        display: {
+            default: "none",
+            [stylex.when.ancestor(`:${printConditions.cv}`, printPage)]:
+                "block",
+        },
+        margin: "1.5mm 0 2mm",
+        fontFamily: '"Geist Mono", monospace',
+        fontSize: "10pt",
+        lineHeight: 1.4,
+    },
+    printContact: {
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "1mm 5mm",
+        fontFamily: '"Geist Mono", monospace',
+        fontSize: "8pt",
+        lineHeight: 1.4,
+        fontStyle: "normal",
+    },
     hero: {
+        "@media print": {
+            height: {
+                default: "268mm",
+                [stylex.when.ancestor(`:${printConditions.cv}`, printPage)]:
+                    "auto",
+            },
+            breakAfter: {
+                default: "page",
+                [stylex.when.ancestor(`:${printConditions.cv}`, printPage)]:
+                    "auto",
+            },
+            marginBottom: {
+                default: 0,
+                [stylex.when.ancestor(`:${printConditions.cv}`, printPage)]:
+                    "5mm",
+            },
+            backgroundColor: {
+                default: colors.surfacePage,
+                [stylex.when.ancestor(`:${printConditions.cv}`, printPage)]:
+                    "transparent",
+            },
+            backgroundImage: {
+                default: 'url("/mercury/portrait-loading.webp")',
+                [stylex.when.ancestor(`:${printConditions.cv}`, printPage)]:
+                    "none",
+            },
+            backgroundPosition: "center",
+            backgroundSize: "contain",
+            backgroundRepeat: "no-repeat",
+            printColorAdjust: "exact",
+            overflow: "visible",
+            scrollSnapAlign: "none",
+        },
+
         height: "100dvh",
         position: "relative",
         isolation: "isolate",
@@ -32,7 +125,10 @@ const styles = stylex.create({
         scrollSnapAlign: "start",
         scrollSnapStop: "normal",
         "::after": {
-            content: '""',
+            content: {
+                default: '""',
+                "@media print": "none",
+            },
             position: "absolute",
             inset: 0,
             zIndex: 0,
@@ -42,6 +138,17 @@ const styles = stylex.create({
         },
     },
     content: {
+        "@media print": {
+            display: {
+                default: "block",
+                [stylex.when.ancestor(`:${printConditions.cv}`, printPage)]:
+                    "none",
+            },
+            top: "14mm",
+            left: "10mm",
+            right: "10mm",
+            bottom: "auto",
+        },
         position: "absolute",
         zIndex: 1,
         left: {
@@ -56,6 +163,12 @@ const styles = stylex.create({
         userSelect: "text",
     },
     heading: {
+        "@media print": {
+            fontSize: "46pt",
+            lineHeight: 1.1,
+            marginBottom: "6mm",
+        },
+
         fontFamily: "Switzer, sans-serif",
         fontWeight: 300,
         fontSize: {
@@ -80,6 +193,12 @@ const styles = stylex.create({
         paddingRight: "0.02em",
     },
     intro: {
+        "@media print": {
+            fontFamily: '"Geist Mono", monospace',
+            fontSize: "9pt",
+            lineHeight: 1.6,
+        },
+
         maxWidth: { default: null, [breakpoints.mobile]: "40ch" },
         overflowWrap: "anywhere",
         fontSize: {
@@ -163,7 +282,8 @@ function HeroPhrase() {
 
     return (
         <span {...stylex.props(styles.phrase)}>
-            <mark {...stylex.props(styles.mark)}>
+            <span {...stylex.props(sectionStyles.printOnly)}>{phrases[0]}</span>
+            <mark {...stylex.props(styles.mark, sectionStyles.screenOnly)}>
                 {text}
                 {!reducedMotion && animation.phase !== "hold" && (
                     <span {...stylex.props(styles.caret)} aria-hidden="true" />
@@ -182,8 +302,25 @@ export default function StartSection() {
             id="start"
             aria-labelledby="hero-title"
         >
+            <header id="print-cv" {...stylex.props(styles.printHeader)}>
+                <h1 {...stylex.props(styles.printName)}>Andreas Neumann</h1>
+                <p {...stylex.props(styles.printRole)}>
+                    Product engineer · Full-stack developer
+                </p>
+                <address {...stylex.props(styles.printContact)}>
+                    <ClientOnly>
+                        <a href={`mailto:${email}`}>{email}</a>
+                    </ClientOnly>
+                    <a href="https://github.com/a-neumann">GitHub</a>
+                    <a href="https://www.linkedin.com/in/andreas-neumann-352388219/">
+                        LinkedIn
+                    </a>
+                </address>
+            </header>
             <ClientOnly>
-                <MercuryHero intro={intro} />
+                <div {...stylex.props(sectionStyles.screenOnly)}>
+                    <MercuryHero intro={intro} />
+                </div>
             </ClientOnly>
             <div {...stylex.props(styles.content)}>
                 <h1 {...stylex.props(styles.heading)} id="hero-title">

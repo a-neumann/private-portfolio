@@ -101,7 +101,7 @@ const abilities: AbilityGroupData[] = [
 
 const styles = stylex.create({
     groups: {
-        display: "grid",
+        display: { default: "grid", "@media print": "block" },
         gap: {
             default: "clamp(3rem, 8vh, 6rem)",
             [breakpoints.mobile]: "3rem",
@@ -116,13 +116,24 @@ export default function AbilitiesSection({
 }) {
     return (
         <section
-            {...stylex.props(sectionStyles.contentSection)}
+            {...stylex.props(
+                sectionStyles.contentSection,
+                sectionStyles.printSection,
+            )}
             id="abilities"
             aria-labelledby="abilities-title"
         >
-            <div {...stylex.props(sectionStyles.sectionInner)}>
+            <div
+                {...stylex.props(
+                    sectionStyles.sectionInner,
+                    sectionStyles.printInner,
+                )}
+            >
                 <h2
-                    {...stylex.props(sectionStyles.sectionTitle)}
+                    {...stylex.props(
+                        sectionStyles.sectionTitle,
+                        sectionStyles.printTitle,
+                    )}
                     id="abilities-title"
                 >
                     abilities

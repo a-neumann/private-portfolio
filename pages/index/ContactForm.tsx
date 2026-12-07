@@ -1,3 +1,4 @@
+import { email } from "../impressum/imprintDetails";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as stylex from "@stylexjs/stylex";
 import { createElement, useEffect, useState } from "react";
@@ -96,7 +97,7 @@ export default function ContactForm() {
         ? ` from ${values.company.trim()}`
         : "";
     const mailBody = `Hi Andy,\n\nmy name is ${values.name.trim()}${company}. I want to get in touch with you about ${intent}.\n\n${values.topic.trim()}\n\nYou can reach me at: ${values.reach.trim()}\n\nBest,\n${values.name.trim()}`;
-    const mailto = `mailto:portfolio@andreasneumann.biz?subject=${encodeURIComponent("New portfolio contact request")}&body=${encodeURIComponent(mailBody)}`;
+    const mailto = `mailto:${email}?subject=${encodeURIComponent("New portfolio contact request")}&body=${encodeURIComponent(mailBody)}`;
 
     return (
         <form

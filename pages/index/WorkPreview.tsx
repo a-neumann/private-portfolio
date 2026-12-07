@@ -1,3 +1,4 @@
+import { printPage, printConditions } from "./printPage.stylex";
 import * as stylex from "@stylexjs/stylex";
 import { useRef, useState } from "react";
 import { colors } from "./colors.stylex";
@@ -23,6 +24,19 @@ const fadeOut = stylex.keyframes({
 
 const styles = stylex.create({
     frame: {
+        "@media print": {
+            display: {
+                default: "block",
+                [stylex.when.ancestor(`:${printConditions.cv}`, printPage)]:
+                    "none",
+            },
+            width: "fit-content",
+            maxWidth: "100%",
+            height: "32mm",
+            marginBlock: "2mm",
+            backgroundColor: "transparent",
+        },
+
         display: "block",
         width: "100%",
         height: "clamp(120px, 18vw, 185px)",
@@ -36,12 +50,16 @@ const styles = stylex.create({
         backgroundSize: "contain",
     },
     preview: {
+        "@media print": { width: "auto", maxWidth: "100%" },
+
         display: "block",
         width: "100%",
         height: "100%",
         objectFit: "contain",
     },
     dialog: {
+        "@media print": { display: "none" },
+
         inset: 0,
         width: "100%",
         height: "100dvh",

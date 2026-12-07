@@ -1,0 +1,17 @@
+@media print {
+    @page portfolio {
+        size: A4;
+        margin: 14mm 16mm;
+    }
+
+    :root:has(#print-cv) {
+        page: portfolio;
+        background: white;
+        color: #171717;
+        scroll-snap-type: none;
+    }
+
+    body:has(#print-cv) > div {
+        min-height: 0;
+    }
+}

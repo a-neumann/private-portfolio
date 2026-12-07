@@ -7,6 +7,7 @@ import { mercurySections } from "./createMercuryVolume";
 
 const styles = stylex.create({
     container: {
+        "@media print": { display: "none" },
         position: "fixed",
         top: "max(1rem, env(safe-area-inset-top))",
         right: "max(1rem, env(safe-area-inset-right))",
